@@ -15748,7 +15748,7 @@ function cetakSemuaKwitansiMassal(arrIdTransaksi) {
                         }, 150);
                     });
                 };
-            <\/script>
+            ${'<'}/script>
         </body>
         </html>
         `;
@@ -15760,8 +15760,7 @@ function cetakSemuaKwitansiMassal(arrIdTransaksi) {
         }
     }
 
-    
-// ==========================================
+    // ==========================================
     // 11. EKSEKUSI: CACHE PENUH ATAU AMBIL DARI SERVER
     // ==========================================
 
@@ -15888,11 +15887,13 @@ function openKwitansi(idTransaksi, dataCache) {
         return;
     }
 
-    // Deteksi apakah tombol diklik dari menu Riwayat (Cetak Ulang)
-    // Jika menu Pembayaran sedang tersembunyi, langsung cetak kwitansi tanpa modal "Pembayaran Berhasil!"
-    const viewPembayaran = document.getElementById('view-pembayaran');
-    const sedangDiPembayaran = viewPembayaran && !viewPembayaran.classList.contains('hidden');
-    if (!sedangDiPembayaran) {
+    // Deteksi apakah tombol diklik dari menu Riwayat (Cetak Ulang).
+    // Pop-up "Pembayaran Berhasil!" HANYA dilewati jika menu Riwayat benar-benar sedang tampil.
+    const viewRiwayat =
+        document.getElementById('view-riwayat') ||
+        document.getElementById('view-riwayat-pembayaran');
+    const sedangDiRiwayat = viewRiwayat && !viewRiwayat.classList.contains('hidden');
+    if (sedangDiRiwayat) {
         cetakSemuaKwitansiMassal([idTransaksi]);
         return;
     }
