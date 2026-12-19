@@ -20535,16 +20535,35 @@ window.addEventListener('load', function () {
         }
       }).then(function (result) {
         if (result.isConfirmed) {
-          // Jalankan proses logout asli Anda
-          if (typeof logout === 'function') {
-            logout();
-          } else if (typeof doLogout === 'function') {
-            doLogout();
-          } else {
-            // Fallback jika nama fungsi logout berbeda
-            localStorage.removeItem('sessionToken');
-            location.reload();
-          }
+          // Tampilkan pop-up loading animatif yang smooth sebelum benar-benar keluar
+          Swal.fire({
+            title: 'Keluar dari Sistem...',
+            html: '<p class="text-sm text-slate-500 mt-1">Mohon tunggu, sesi Anda sedang diakhiri dengan aman.</p>',
+            allowOutsideClick: false,
+            allowEscapeKey: false,
+            showConfirmButton: false,
+            backdrop: 'rgba(8, 51, 68, 0.5)',
+            customClass: {
+              popup: 'rounded-3xl shadow-2xl border border-cyan-100 px-6 py-7',
+              title: 'text-slate-800 font-black text-lg'
+            },
+            didOpen: function () {
+              Swal.showLoading();
+            }
+          });
+
+          // Beri jeda singkat agar animasi loading terlihat halus sebelum logout berjalan
+          setTimeout(function () {
+            if (typeof logout === 'function') {
+              logout();
+            } else if (typeof doLogout === 'function') {
+              doLogout();
+            } else {
+              // Fallback jika nama fungsi logout berbeda
+              localStorage.removeItem('sessionToken');
+              location.reload();
+            }
+          }, 600);
         }
       });
     } else {
@@ -20552,6 +20571,6 @@ window.addEventListener('load', function () {
       if (typeof logout === 'function') logout();
     }
   }
-    </script>
+  </script>
 </body>
 </html>
