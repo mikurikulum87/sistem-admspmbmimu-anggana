@@ -20354,6 +20354,133 @@ function hitungTotalMassal() {
         }, 300);
     }
 
+
+    // ============================================================
+// PERBAIKAN OTOMATIS DROPDOWN FILTER TAHUN AJARAN & KELAS
+// PADA MENU LAPORAN KEUANGAN
+// Tempelkan di dalam <script> pada index.html Anda
+// ============================================================
+
+/**
+ * Mengisi ulang opsi dropdown Tahun Ajaran dan Kelas
+ * di menu Laporan Keuangan berdasarkan array data siswa.
+ */
+function isiDropdownFilterLaporan(daftarSiswa) {
+    if (!Array.isArray(daftarSiswa) || daftarSiswa.length === 0) return;
+
+    // 1. Cari elemen <select> Tahun Ajaran & Kelas di menu Laporan Keuangan
+    //    (Mendukung berbagai kemungkinan ID maupun teks opsi default)
+    const selectTahun =
+        document.getElementById('lap-filter-tapel') ||
+        document.getElementById('filter-tapel-laporan') ||
+        document.getElementById('lap-tapel') ||
+        Array.from(document.querySelectorAll('#view-laporan select, select')).find(
+            el => el.options.length > 0 && /semua tahun/i.test(el.options[0].textContent)
+        );
+
+    const selectKelas =
+        document.getElementById('lap-filter-kelas') ||
+        document.getElementById('filter-kelas-laporan') ||
+        document.getElementById('lap-kelas') ||
+        Array.from(document.querySelectorAll('#view-laporan select, select')).find(
+            el => el.options.length > 0 && /semua kelas/i.test(el.options[0].textContent)
+        );
+
+    // 2. Kumpulkan daftar unik Tahun Ajaran & Kelas dari data siswa
+    const setTahun = new Set();
+    const setKelas = new Set();
+
+    daftarSiswa.forEach(function (s) {
+        if (!s || typeof s !== 'object') return;
+
+        const tahun = String(
+            s.Tahun_Ajaran || s.Tapel || s.Tahun || ''
+        ).trim();
+        if (tahun && tahun !== '-') setTahun.add(tahun);
+
+        const kelas = String(
+            s.Kelas || s.Nama_Kelas || ''
+        ).trim();
+        if (kelas && kelas !== '-') setKelas.add(kelas);
+    });
+
+    // Urutkan secara rapi
+    const listTahun = Array.from(setTahun).sort();
+    const listKelas = Array.from(setKelas).sort();
+
+    // 3. Isi dropdown Tahun Ajaran (pertahankan pilihan user saat ini jika ada)
+    if (selectTahun && listTahun.length > 0) {
+        const nilaiLama = selectTahun.value;
+        selectTahun.innerHTML =
+            '<option value="">Semua Tahun</option>' +
+            listTahun.map(t => `<option value="${t}">${t}</option>`).join('');
+        if (listTahun.includes(nilaiLama)) {
+            selectTahun.value = nilaiLama;
+        }
+    }
+
+    // 4. Isi dropdown Kelas (pertahankan pilihan user saat ini jika ada)
+    if (selectKelas && listKelas.length > 0) {
+        const nilaiLama = selectKelas.value;
+        selectKelas.innerHTML =
+            '<option value="">Semua Kelas</option>' +
+            listKelas.map(k => `<option value="${k}">${k}</option>`).join('');
+        if (listKelas.includes(nilaiLama)) {
+            selectKelas.value = nilaiLama;
+        }
+    }
+}
+
+/**
+ * Mengambil data siswa dari memori global jika sudah ada,
+ * atau mengambil dari server jika masih kosong.
+ */
+function sinkronFilterLaporan() {
+    const dataMemori =
+        window.dataSiswaGlobal ||
+        window.allSiswaData ||
+        window.siswaData ||
+        [];
+
+    if (Array.isArray(dataMemori) && dataMemori.length > 0) {
+        isiDropdownFilterLaporan(dataMemori);
+        return;
+    }
+
+    const token =
+        (typeof currentToken !== 'undefined' && currentToken)
+            ? currentToken
+            : localStorage.getItem('sessionToken');
+
+    if (
+        token &&
+        typeof google !== 'undefined' &&
+        google.script &&
+        google.script.run
+    ) {
+        google.script.run
+            .withSuccessHandler(function (res) {
+                if (Array.isArray(res) && res.length > 0) {
+                    isiDropdownFilterLaporan(res);
+                }
+            })
+            .getSiswa(token);
+    }
+}
+
+// Jalankan otomatis saat menu "Laporan Keuangan" diklik
+document.addEventListener('click', function (e) {
+    const btn = e.target.closest('button, a, li');
+    if (btn && /laporan keuangan/i.test(btn.textContent || '')) {
+        setTimeout(sinkronFilterLaporan, 150);
+    }
+});
+
+// Jalankan juga saat halaman selesai dimuat
+window.addEventListener('load', function () {
+    setTimeout(sinkronFilterLaporan, 1000);
+});
+
     </script>
 </body>
 </html>
