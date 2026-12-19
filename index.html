@@ -15975,9 +15975,20 @@ function openKwitansi(idTransaksi, dataCache) {
             cancelButtonColor: '#0e7490',
             allowOutsideClick: false,
             allowEscapeKey: false,
+            didOpen: () => {
+                // Pasang event click langsung pada tombol "Cetak Kwitansi"
+                // agar browser mengenalinya sebagai aksi klik asli (anti popup blocker)
+                const btnCetak = Swal.getConfirmButton();
+                if (btnCetak) {
+                    btnCetak.addEventListener('click', function (e) {
+                        e.preventDefault();
+                        e.stopImmediatePropagation();
+                        cetakSemuaKwitansiMassal([idTransaksi]);
+                    }, true);
+                }
+            },
             preConfirm: () => {
-                // Cetak kwitansi tanpa menutup modal agar petugas masih bisa klik "Pembayaran Baru"
-                cetakSemuaKwitansiMassal([idTransaksi]);
+                // Jangan tutup modal agar petugas masih bisa klik "Pembayaran Baru"
                 return false;
             }
         }).then((result) => {
