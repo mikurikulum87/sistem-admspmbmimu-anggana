@@ -14947,7 +14947,6 @@ function cetakKwitansiSatu(idTransaksiAsli) {
 }
 
 
-
 // ============================================================
 // CETAK MASSAL KWITANSI - A6 PORTRAIT
 // OPTIMASI: CACHE + SERVER FALLBACK + BATCH RENDER
@@ -15889,6 +15888,15 @@ function openKwitansi(idTransaksi, dataCache) {
         return;
     }
 
+    // Deteksi apakah tombol diklik dari menu Riwayat (Cetak Ulang)
+    // Jika menu Pembayaran sedang tersembunyi, langsung cetak kwitansi tanpa modal "Pembayaran Berhasil!"
+    const viewPembayaran = document.getElementById('view-pembayaran');
+    const sedangDiPembayaran = viewPembayaran && !viewPembayaran.classList.contains('hidden');
+    if (!sedangDiPembayaran) {
+        cetakSemuaKwitansiMassal([idTransaksi]);
+        return;
+    }
+
     // Fungsi bantu untuk mereset form POS Individu untuk transaksi berikutnya
     function resetFormIndividuUntukBaru() {
         const form = document.getElementById('form-trx-individu');
@@ -15983,7 +15991,6 @@ function openKwitansi(idTransaksi, dataCache) {
         resetFormIndividuUntukBaru();
     }
 }
-
 
 
 // =========================================================================
