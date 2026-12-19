@@ -1195,7 +1195,7 @@ body.print-mode-laporan .lap-nama-ttd {
 
     <!-- Tombol Keluar Sistem -->
     <div class="p-4 border-t border-white/10 bg-black/10 mt-auto">
-        <button onclick="doLogout()" class="w-full bg-white/10 border border-white/10 text-cyan-100 py-2.5 rounded-xl text-sm flex items-center justify-center hover:bg-red-500 hover:border-red-500 hover:text-white transition-all font-semibold shadow-sm">
+        <button onclick="konfirmasiKeluar()" class="w-full bg-white/10 border border-white/10 text-cyan-100 py-2.5 rounded-xl text-sm flex items-center justify-center hover:bg-red-500 hover:border-red-500 hover:text-white transition-all font-semibold shadow-sm">
             <i class="fas fa-sign-out-alt mr-2"></i> Keluar Sistem
         </button>
     </div>
@@ -20491,6 +20491,49 @@ window.addEventListener('load', function () {
     setTimeout(sinkronFilterLaporan, 1000);
 });
 
+/**
+   * Menampilkan dialog konfirmasi keluar (logout) yang smooth
+   * menggunakan SweetAlert2 (tema Soft Cyan MI Miftahul Ulum).
+   */
+  function konfirmasiKeluar() {
+    if (typeof Swal !== 'undefined') {
+      Swal.fire({
+        title: 'Keluar dari Sistem?',
+        text: 'Apakah Anda yakin ingin mengakhiri sesi ini dan keluar dari aplikasi?',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: '<i class="fas fa-sign-out-alt mr-1.5"></i> Ya, Keluar',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#e11d48',
+        cancelButtonColor: '#64748b',
+        reverseButtons: true,
+        focusCancel: true,
+        backdrop: 'rgba(8, 51, 68, 0.45)',
+        customClass: {
+          popup: 'rounded-3xl shadow-2xl border border-cyan-100',
+          title: 'text-slate-800 font-black text-xl',
+          confirmButton: 'rounded-xl font-bold px-5 py-2.5 shadow-md',
+          cancelButton: 'rounded-xl font-bold px-5 py-2.5'
+        }
+      }).then(function (result) {
+        if (result.isConfirmed) {
+          // Jalankan proses logout asli Anda
+          if (typeof logout === 'function') {
+            logout();
+          } else if (typeof doLogout === 'function') {
+            doLogout();
+          } else {
+            // Fallback jika nama fungsi logout berbeda
+            localStorage.removeItem('sessionToken');
+            location.reload();
+          }
+        }
+      });
+    } else {
+      // Fallback jika SweetAlert2 gagal dimuat
+      if (typeof logout === 'function') logout();
+    }
+  }
     </script>
 </body>
 </html>
