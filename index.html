@@ -15193,16 +15193,22 @@ function cetakSemuaKwitansiMassal(arrIdTransaksi) {
             }
 
             const sisaSetelahTransaksi = Number(data.trx.Sisa_Setelah_Transaksi);
+            const statusKwitansi = String(data.trx.Status || '').trim().toUpperCase();
+            const isDibatalkan =
+                statusKwitansi === 'DIBATALKAN' ||
+                statusKwitansi === 'SEBAGIAN_DIBATALKAN';
+
             const tampilStempel =
+                !isDibatalkan &&
                 adaGedung &&
-                data.trx.Status === 'VALID' &&
+                statusKwitansi === 'VALID' &&
                 data.trx.Status_Uang_Gedung === 'VALID' &&
                 Number.isFinite(sisaSetelahTransaksi) &&
                 sisaSetelahTransaksi <= 0;
 
-            const stempel = tampilStempel
-                ? '<div class="stempel-lunas">LUNAS</div>'
-                : '';
+            const stempel = isDibatalkan
+                ? '<div class="stempel-lunas" style="color: rgba(220,38,38,0.18); border-color: rgba(220,38,38,0.18);">DIBATALKAN</div>'
+                : (tampilStempel ? '<div class="stempel-lunas">LUNAS</div>' : '');
 
             let rawHp = String(data.sekolah.noHp || '').trim();
             if (rawHp && !rawHp.startsWith('0') && !rawHp.startsWith('+')) {
