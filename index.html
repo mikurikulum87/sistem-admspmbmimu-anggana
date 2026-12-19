@@ -20355,7 +20355,7 @@ function hitungTotalMassal() {
     }
 
 
-    // ============================================================
+// ============================================================
 // PERBAIKAN OTOMATIS DROPDOWN FILTER TAHUN AJARAN & KELAS
 // PADA MENU LAPORAN KEUANGAN
 // Tempelkan di dalam <script> pada index.html Anda
@@ -20368,21 +20368,31 @@ function hitungTotalMassal() {
 function isiDropdownFilterLaporan(daftarSiswa) {
     if (!Array.isArray(daftarSiswa) || daftarSiswa.length === 0) return;
 
-    // 1. Cari elemen <select> Tahun Ajaran & Kelas di menu Laporan Keuangan
-    //    (Mendukung berbagai kemungkinan ID maupun teks opsi default)
+    // 1. Cari kontainer Laporan Keuangan terlebih dahulu agar tidak salah memilih
+    //    dropdown "Semua Tahun" milik Dashboard (#dash-filter-tapel).
+    const containerLaporan =
+        document.getElementById('view-laporan') ||
+        document.getElementById('view-laporan-keuangan') ||
+        document;
+
     const selectTahun =
         document.getElementById('lap-filter-tapel') ||
         document.getElementById('filter-tapel-laporan') ||
         document.getElementById('lap-tapel') ||
-        Array.from(document.querySelectorAll('#view-laporan select, select')).find(
-            el => el.options.length > 0 && /semua tahun/i.test(el.options[0].textContent)
+        document.getElementById('lap-tahun') ||
+        document.getElementById('filter-tahun-laporan') ||
+        Array.from(containerLaporan.querySelectorAll('select')).find(
+            el =>
+                el.id !== 'dash-filter-tapel' &&
+                el.options.length > 0 &&
+                /semua tahun/i.test(el.options[0].textContent)
         );
 
     const selectKelas =
         document.getElementById('lap-filter-kelas') ||
         document.getElementById('filter-kelas-laporan') ||
         document.getElementById('lap-kelas') ||
-        Array.from(document.querySelectorAll('#view-laporan select, select')).find(
+        Array.from(containerLaporan.querySelectorAll('select')).find(
             el => el.options.length > 0 && /semua kelas/i.test(el.options[0].textContent)
         );
 
@@ -20394,12 +20404,12 @@ function isiDropdownFilterLaporan(daftarSiswa) {
         if (!s || typeof s !== 'object') return;
 
         const tahun = String(
-            s.Tahun_Ajaran || s.Tapel || s.Tahun || ''
+            s.Tahun_Ajaran || s.tahun_ajaran || s.Tapel || s.tapel || s.Tahun || s.tahunAjaran || ''
         ).trim();
         if (tahun && tahun !== '-') setTahun.add(tahun);
 
         const kelas = String(
-            s.Kelas || s.Nama_Kelas || ''
+            s.Kelas || s.kelas || s.Nama_Kelas || ''
         ).trim();
         if (kelas && kelas !== '-') setKelas.add(kelas);
     });
