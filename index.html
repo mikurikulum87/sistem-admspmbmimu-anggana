@@ -1729,9 +1729,52 @@ body.print-mode-laporan .lap-nama-ttd {
         </div>
     </div>
 
-    <!-- ============================================================
-     2. HALAMAN FORM IDENTITAS SISWA BARU
-     Tempelkan sejajar dengan <div id="view-data-siswa" ...>
+    <!-- Card Tabel -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-sm border border-cyan-100/90 overflow-hidden flex flex-col h-[calc(100vh-195px)]">
+        <!-- Toolbar Pencarian & Filter -->
+        <div class="p-4 bg-gradient-to-r from-cyan-50/70 via-sky-50/40 to-white flex flex-wrap lg:flex-nowrap gap-3 border-b border-cyan-100">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="fas fa-search absolute left-3.5 top-3.5 text-cyan-500 text-sm"></i>
+                <input type="text" id="search-siswa" placeholder="Cari Nama Lengkap atau NISN..." onkeyup="renderTableSiswa()" class="w-full pl-10 pr-4 py-2.5 border border-cyan-200/80 rounded-xl focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none text-sm font-medium bg-white shadow-sm transition-all">
+            </div>
+            <select id="filter-kelas" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
+                <option value="">Semua Kelas</option>
+            </select>
+            <select id="filter-tapel" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
+                <option value="">Semua Tahun</option>
+            </select>
+            <select id="filter-status" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
+                <option value="">Semua Status</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Sedang Mencicil">Mencicil</option>
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="Terlambat">Terlambat</option>
+                <option value="Diperpanjang">Diperpanjang</option>
+                <option value="Dibebaskan">Dibebaskan</option>
+            </select>
+        </div>
+
+        <!-- Tabel Data Siswa (Kolom Nama & NISN Digabung) -->
+        <div class="overflow-auto flex-1 relative bg-white">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-cyan-50/95 backdrop-blur-sm sticky top-0 shadow-sm text-cyan-900/80 uppercase text-[11px] z-10 font-extrabold tracking-wider border-b border-cyan-100">
+                    <tr>
+                        <th class="px-5 py-4 min-w-[230px]">Siswa (Nama &amp; NISN)</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Kls</th>
+                        <th class="px-4 py-4 text-right whitespace-nowrap">Target</th>
+                        <th class="px-4 py-4 text-right whitespace-nowrap">Tunggakan</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Status</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-siswa" class="divide-y divide-cyan-50/80"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================================
+     2B. HALAMAN FORM IDENTITAS SISWA BARU (SEJAJAR DI LUAR DATA SISWA)
      ============================================================ -->
 <div id="view-identitas-siswa" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 bg-gradient-to-br from-cyan-50/90 via-sky-50/60 to-slate-50 hidden">
     <!-- Header -->
@@ -1828,51 +1871,7 @@ body.print-mode-laporan .lap-nama-ttd {
     </div>
 </div>
 
-    <!-- Card Tabel -->
-    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-sm border border-cyan-100/90 overflow-hidden flex flex-col h-[calc(100vh-195px)]">
-        <!-- Toolbar Pencarian & Filter -->
-        <div class="p-4 bg-gradient-to-r from-cyan-50/70 via-sky-50/40 to-white flex flex-wrap lg:flex-nowrap gap-3 border-b border-cyan-100">
-            <div class="relative flex-1 min-w-[220px]">
-                <i class="fas fa-search absolute left-3.5 top-3.5 text-cyan-500 text-sm"></i>
-                <input type="text" id="search-siswa" placeholder="Cari Nama Lengkap atau NISN..." onkeyup="renderTableSiswa()" class="w-full pl-10 pr-4 py-2.5 border border-cyan-200/80 rounded-xl focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none text-sm font-medium bg-white shadow-sm transition-all">
-            </div>
-            <select id="filter-kelas" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
-                <option value="">Semua Kelas</option>
-            </select>
-            <select id="filter-tapel" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
-                <option value="">Semua Tahun</option>
-            </select>
-            <select id="filter-status" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
-                <option value="">Semua Status</option>
-                <option value="Lunas">Lunas</option>
-                <option value="Sedang Mencicil">Mencicil</option>
-                <option value="Belum Bayar">Belum Bayar</option>
-                <option value="Terlambat">Terlambat</option>
-                <option value="Diperpanjang">Diperpanjang</option>
-                <option value="Dibebaskan">Dibebaskan</option>
-            </select>
-        </div>
-
-        <!-- Tabel Data Siswa (Kolom Nama & NISN Digabung) -->
-        <div class="overflow-auto flex-1 relative bg-white">
-            <table class="w-full text-left border-collapse text-sm">
-                <thead class="bg-cyan-50/95 backdrop-blur-sm sticky top-0 shadow-sm text-cyan-900/80 uppercase text-[11px] z-10 font-extrabold tracking-wider border-b border-cyan-100">
-                    <tr>
-                        <th class="px-5 py-4 min-w-[230px]">Siswa (Nama &amp; NISN)</th>
-                        <th class="px-4 py-4 text-center whitespace-nowrap">Kls</th>
-                        <th class="px-4 py-4 text-right whitespace-nowrap">Target</th>
-                        <th class="px-4 py-4 text-right whitespace-nowrap">Tunggakan</th>
-                        <th class="px-4 py-4 text-center whitespace-nowrap">Status</th>
-                        <th class="px-4 py-4 text-center whitespace-nowrap">Aksi</th>
-                    </tr>
-                </thead>
-                <tbody id="tbody-siswa" class="divide-y divide-cyan-50/80"></tbody>
-            </table>
-        </div>
-    </div>
-</div>
-
-            <!-- 3. Pembayaran -->
+<!-- 3. Pembayaran -->
 <div id="view-transaksi" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 hidden">
     <div class="mb-6">
         <h2 class="text-2xl font-black text-slate-800 tracking-tight">Penerimaan Pembayaran</h2>
