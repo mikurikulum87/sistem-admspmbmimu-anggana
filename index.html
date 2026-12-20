@@ -3903,325 +3903,251 @@ body.print-mode-laporan .lap-nama-ttd {
 
 
 <!-- ========================================== -->
-<!-- HALAMAN PENERIMAAN PEMBAYARAN LAINNYA -->
+<!-- HALAMAN PENERIMAAN PEMBAYARAN LAINNYA      -->
+<!-- (Soft Cyan Elegan, Grafik Dinamis & Lega)  -->
 <!-- ========================================== -->
-<div id="view-penerimaan-lainnya" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 hidden">
+<div id="view-penerimaan-lainnya" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 bg-gradient-to-br from-cyan-50/90 via-sky-50/60 to-slate-50 relative hidden">
 
-<!-- LOADING OVERLAY PENERIMAAN LAINNYA -->
-<div id="pl-loading-overlay"
-     class="hidden absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex-col items-center justify-center rounded-2xl">
-
-    <div class="w-14 h-14 border-4 border-cyan-100 border-t-cyan-600 rounded-full animate-spin"></div>
-
-    <p class="mt-4 text-sm font-bold text-slate-700">
-        Memuat Data Penerimaan...
-    </p>
-
-    <p class="mt-1 text-xs text-slate-400">
-        Mohon tunggu sebentar
-    </p>
-
-</div>
+    <!-- LOADING OVERLAY PENERIMAAN LAINNYA -->
+    <div id="pl-loading-overlay"
+         class="hidden absolute inset-0 z-50 bg-white/90 backdrop-blur-sm flex-col items-center justify-center rounded-2xl">
+        <div class="w-14 h-14 border-4 border-cyan-100 border-t-cyan-600 rounded-full animate-spin"></div>
+        <p class="mt-4 text-sm font-bold text-slate-700">Memuat Data Penerimaan...</p>
+        <p class="mt-1 text-xs text-slate-400">Mohon tunggu sebentar</p>
+    </div>
 
     <!-- HEADER HALAMAN -->
-    <div class="mb-6">
-        <h2 class="text-2xl font-black text-slate-800 tracking-tight flex items-center gap-3">
-            <i class="fas fa-money-bill-transfer text-cyan-600"></i>
-            Penerimaan Pembayaran Lainnya
-        </h2>
-        <p class="text-slate-500 text-sm mt-1">
-            Dashboard dan rekap penerimaan SPP, seragam, buku, kegiatan, dan item pembayaran lainnya.
-        </p>
-    </div>
-
-
-<!-- ========================================== -->
-<!-- FILTER PENERIMAAN LAINNYA -->
-<!-- ========================================== -->
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-6">
-
-    <div class="flex items-center gap-2 mb-4">
-        <i class="fas fa-filter text-cyan-600"></i>
-        <h3 class="font-black text-slate-800">Filter Data Penerimaan</h3>
-    </div>
-
-    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-end mb-6 gap-4">
         <div>
-            <label class="block text-xs font-bold text-slate-500 mb-2">
-                Tanggal Mulai
-            </label>
-            <input type="date" id="pl-filter-mulai"
-                class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-        </div>
-
-        <div>
-            <label class="block text-xs font-bold text-slate-500 mb-2">
-                Tanggal Akhir
-            </label>
-            <input type="date" id="pl-filter-akhir"
-                class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-        </div>
-
-        <div>
-            <label class="block text-xs font-bold text-slate-500 mb-2">
-                Kelas
-            </label>
-            <select id="pl-filter-kelas"
-                class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                <option value="">Semua Kelas</option>
-            </select>
-        </div>
-
-        <div>
-            <label class="block text-xs font-bold text-slate-500 mb-2">
-                Jenis Item
-            </label>
-            <select id="pl-filter-item"
-                class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                <option value="">Semua Item</option>
-            </select>
-        </div>
-
-    </div>
-
-    <div class="flex flex-wrap items-end gap-3 mt-4">
-
-        <div class="w-full sm:w-56">
-            <label class="block text-xs font-bold text-slate-500 mb-2">
-                Metode Pembayaran
-            </label>
-            <select id="pl-filter-metode"
-                class="w-full border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                <option value="">Semua Metode</option>
-                <option value="Tunai">Tunai</option>
-                <option value="Transfer">Transfer</option>
-            </select>
-        </div>
-
-        <button type="button" onclick="terapkanFilterPenerimaan()"
-            class="px-5 py-2.5 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold">
-            <i class="fas fa-search mr-1"></i> Terapkan Filter
-        </button>
-
-        <button type="button" onclick="resetFilterPenerimaan()"
-            class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold">
-            <i class="fas fa-rotate-left mr-1"></i> Reset
-        </button>
-
-    </div>
-</div>
-
-
-<!-- ========================================== -->
-<!-- PANEL CETAK LAPORAN PENERIMAAN LAINNYA -->
-<!-- ========================================== -->
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5 mb-6">
-
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
-
-        <div class="flex items-start gap-3">
-            <div class="w-11 h-11 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-xl">
-                <i class="fas fa-print"></i>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100/80 border border-cyan-200/70 text-cyan-800 text-[11px] font-bold uppercase tracking-wider mb-2 shadow-sm">
+                <i class="fas fa-money-bill-transfer text-cyan-600"></i>
+                Keuangan Lainnya
             </div>
-
-            <div>
-                <h3 class="font-black text-slate-800">
-                    Cetak Laporan Penerimaan Lainnya
-                </h3>
-                <p class="text-xs text-slate-500 mt-1">
-                    Cetak laporan A4 berdasarkan filter yang sedang diterapkan.
-                </p>
-            </div>
+            <h2 class="text-2xl lg:text-3xl font-black text-slate-800 tracking-tight">
+                Penerimaan Pembayaran Lainnya
+            </h2>
+            <p class="text-slate-500 text-sm mt-0.5">
+                Rekap dinamis SPP, seragam, buku, kegiatan, dan item sesuai pengaturan Master Tarif.
+            </p>
         </div>
 
         <button type="button"
-            onclick="printLaporanPenerimaanLainnya()"
-            class="px-5 py-3 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-sm font-bold shadow-sm transition-colors">
-            <i class="fas fa-file-pdf mr-2"></i>
-            Cetak Laporan A4
+                onclick="loadPenerimaanLainnya()"
+                class="px-4 py-2.5 rounded-xl bg-white border border-cyan-200 text-cyan-700 hover:bg-cyan-50 text-sm font-bold shadow-sm transition-all flex items-center gap-2">
+            <i class="fas fa-sync-alt text-cyan-600"></i> Muat Ulang
         </button>
-
     </div>
 
-    <div class="border-t border-slate-100 mt-4 pt-4">
-
-        <label class="block text-xs font-bold text-slate-500 mb-2">
-            Tampilan Nama Item dalam Laporan
-        </label>
-
-        <select id="pl-mode-nama-item"
-            class="w-full sm:w-80 border border-slate-200 rounded-xl px-3 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-
-            <option value="terkini">
-                Nama Item Terkini (Master Tarif)
-            </option>
-
-            <option value="riwayat">
-                Nama Item Saat Transaksi
-            </option>
-
-        </select>
-
-        <p class="text-xs text-slate-400 mt-2">
-            Laporan akan mengikuti periode, kelas, jenis item, dan metode pembayaran yang sudah diterapkan.
-        </p>
-
-    </div>
-
-</div>
-
-
-    <!-- KONTEN DASHBOARD AKAN DIBANGUN PADA TAHAP BERIKUTNYA -->
-    
-
-<!-- RINGKASAN DASHBOARD -->
-<div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
-
-    <!-- TOTAL PENERIMAAN SAH -->
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-        <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-semibold text-slate-500">Total Penerimaan Sah</span>
-            <i class="fas fa-wallet text-2xl text-cyan-600"></i>
+    <!-- PANEL FILTER & CETAK LAPORAN (RINGKAS 1 KARTU) -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-cyan-100/90 shadow-sm p-5 mb-6">
+        <div class="flex items-center justify-between gap-2 mb-4">
+            <div class="flex items-center gap-2">
+                <span class="w-1.5 h-5 bg-gradient-to-b from-cyan-400 to-cyan-600 rounded-full"></span>
+                <h3 class="font-black text-slate-800 text-sm uppercase tracking-wider">Filter Data Penerimaan</h3>
+            </div>
         </div>
-        <h3 id="pl-total-penerimaan" class="text-2xl font-black text-slate-800">Rp 0</h3>
-        <p class="text-xs text-slate-400 mt-1">Total pembayaran yang berstatus valid</p>
-    </div>
 
-    <!-- PEMBATALAN KWITANSI -->
-    <div class="bg-white rounded-2xl border border-red-100 shadow-sm p-5">
-        <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-semibold text-slate-500">Pembatalan Kwitansi</span>
-            <i class="fas fa-file-circle-xmark text-2xl text-red-500"></i>
-        </div>
-        <h3 id="pl-pembatalan-nominal" class="text-2xl font-black text-red-600">Rp 0</h3>
-        <div class="flex items-center justify-between mt-2">
-            <p class="text-xs text-slate-400">
-                <span id="pl-pembatalan-jumlah">0</span> kwitansi dibatalkan
-            </p>
-            <button type="button"
-                onclick="bukaRiwayatPembatalan()"
-                class="text-xs font-bold text-red-600 hover:text-red-800">
-                Lihat Riwayat <i class="fas fa-arrow-right ml-1"></i>
-            </button>
-        </div>
-    </div>
-
-    <!-- JUMLAH TRANSAKSI SAH -->
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-        <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-semibold text-slate-500">Jumlah Transaksi Sah</span>
-            <i class="fas fa-receipt text-2xl text-emerald-600"></i>
-        </div>
-        <h3 id="pl-jumlah-transaksi" class="text-2xl font-black text-slate-800">0</h3>
-        <p class="text-xs text-slate-400 mt-1">Jumlah kwitansi pembayaran yang valid</p>
-    </div>
-
-    <!-- SISWA MEMBAYAR -->
-    <div class="bg-white rounded-2xl border border-slate-100 shadow-sm p-5">
-        <div class="flex justify-between items-center mb-3">
-            <span class="text-sm font-semibold text-slate-500">Siswa Membayar</span>
-            <i class="fas fa-users text-2xl text-violet-600"></i>
-        </div>
-        <h3 id="pl-jumlah-siswa" class="text-2xl font-black text-slate-800">0</h3>
-        <p class="text-xs text-slate-400 mt-1">Jumlah siswa yang melakukan pembayaran sah</p>
-    </div>
-
-</div>
-
-
-<!-- REKAP PER ITEM -->
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden">
-
-    <div class="p-5 border-b border-slate-100">
-        <div class="flex flex-wrap justify-between items-center gap-3">
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
             <div>
-                <h3 class="font-black text-lg text-slate-800">
-                    <i class="fas fa-chart-pie text-cyan-600 mr-2"></i>
-                    Rekap Penerimaan per Item
-                </h3>
-                <p class="text-sm text-slate-500 mt-1">
-                    Total pembayaran berdasarkan jenis item
-                </p>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Tanggal Mulai</label>
+                <input type="date" id="pl-filter-mulai"
+                       class="w-full border border-cyan-200/80 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none">
             </div>
 
-            <button type="button"
-                onclick="loadPenerimaanLainnya()"
-                class="px-4 py-2 rounded-lg bg-cyan-50 text-cyan-700 hover:bg-cyan-100 text-sm font-bold">
-                <i class="fas fa-sync-alt mr-1"></i> Muat Ulang
-            </button>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Tanggal Akhir</label>
+                <input type="date" id="pl-filter-akhir"
+                       class="w-full border border-cyan-200/80 rounded-xl px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none">
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Kelas</label>
+                <select id="pl-filter-kelas"
+                        class="w-full border border-cyan-200/80 rounded-xl px-3 py-2 text-sm bg-white font-medium text-slate-700 focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none">
+                    <option value="">Semua Kelas</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Jenis Item</label>
+                <select id="pl-filter-item"
+                        class="w-full border border-cyan-200/80 rounded-xl px-3 py-2 text-sm bg-white font-medium text-slate-700 focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none">
+                    <option value="">Semua Item</option>
+                </select>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase mb-1.5">Metode</label>
+                <select id="pl-filter-metode"
+                        class="w-full border border-cyan-200/80 rounded-xl px-3 py-2 text-sm bg-white font-medium text-slate-700 focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none">
+                    <option value="">Semua Metode</option>
+                    <option value="Tunai">Tunai</option>
+                    <option value="Transfer">Transfer</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Baris Aksi Filter & Cetak A4 -->
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 mt-4 pt-4 border-t border-cyan-50">
+            <div class="flex flex-wrap items-center gap-2">
+                <button type="button" onclick="terapkanFilterPenerimaan()"
+                        class="px-4 py-2 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white text-sm font-bold shadow-sm transition-all">
+                    <i class="fas fa-search mr-1.5"></i> Terapkan Filter
+                </button>
+
+                <button type="button" onclick="resetFilterPenerimaan()"
+                        class="px-4 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 text-sm font-bold transition-colors">
+                    <i class="fas fa-rotate-left mr-1.5"></i> Reset
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2.5">
+                <select id="pl-mode-nama-item"
+                        title="Tampilan Nama Item dalam Laporan"
+                        class="border border-cyan-200/80 rounded-xl px-3 py-2 text-xs font-semibold text-slate-700 bg-cyan-50/40 focus:ring-2 focus:ring-cyan-500/40 outline-none">
+                    <option value="terkini">Nama Item: Master Tarif</option>
+                    <option value="riwayat">Nama Item: Saat Transaksi</option>
+                </select>
+
+                <button type="button"
+                        onclick="printLaporanPenerimaanLainnya()"
+                        class="px-4 py-2 rounded-xl bg-cyan-700 hover:bg-cyan-800 text-white text-sm font-bold shadow-sm transition-all">
+                    <i class="fas fa-file-pdf mr-1.5"></i> Cetak Laporan A4
+                </button>
+            </div>
         </div>
     </div>
 
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-            <thead class="bg-slate-50 text-slate-600">
-                <tr>
-                    <th class="px-5 py-4">Nama Item</th>
-                    <th class="px-5 py-4 text-center">Jumlah Pembayaran</th>
-                    <th class="px-5 py-4 text-right">Total Penerimaan</th>
-                </tr>
-            </thead>
-            <tbody id="pl-tabel-rekap-item">
-                <tr>
-                    <td colspan="3" class="text-center py-10 text-slate-400">
-                        Menunggu data...
-                    </td>
-                </tr>
-            </tbody>
-        </table>
+    <!-- RINGKASAN DASHBOARD (4 KARTU KPI) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 mb-6">
+
+        <!-- TOTAL PENERIMAAN SAH -->
+        <div class="bg-white/95 rounded-2xl border border-cyan-200/60 border-t-4 border-t-cyan-500 shadow-sm hover:shadow-md transition-all p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-cyan-700/80">Total Penerimaan Sah</span>
+                <div class="w-10 h-10 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center text-lg">
+                    <i class="fas fa-wallet"></i>
+                </div>
+            </div>
+            <h3 id="pl-total-penerimaan" class="text-2xl font-black text-slate-800">Rp 0</h3>
+            <p class="text-xs text-slate-400 mt-1">Total pembayaran berstatus valid</p>
+        </div>
+
+        <!-- PEMBATALAN KWITANSI -->
+        <div class="bg-white/95 rounded-2xl border border-red-200/60 border-t-4 border-t-red-500 shadow-sm hover:shadow-md transition-all p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-red-600/80">Pembatalan Kwitansi</span>
+                <div class="w-10 h-10 rounded-xl bg-red-50 text-red-500 flex items-center justify-center text-lg">
+                    <i class="fas fa-file-circle-xmark"></i>
+                </div>
+            </div>
+            <h3 id="pl-pembatalan-nominal" class="text-2xl font-black text-red-600">Rp 0</h3>
+            <div class="flex items-center justify-between mt-1.5">
+                <p class="text-xs text-slate-400">
+                    <span id="pl-pembatalan-jumlah" class="font-bold text-red-600">0</span> kwitansi batal
+                </p>
+                <button type="button"
+                        onclick="bukaRiwayatPembatalan()"
+                        class="text-xs font-bold text-red-600 hover:text-red-800">
+                    Riwayat <i class="fas fa-arrow-right ml-1"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- JUMLAH TRANSAKSI SAH -->
+        <div class="bg-white/95 rounded-2xl border border-emerald-200/60 border-t-4 border-t-emerald-500 shadow-sm hover:shadow-md transition-all p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700/80">Transaksi Sah</span>
+                <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center text-lg">
+                    <i class="fas fa-receipt"></i>
+                </div>
+            </div>
+            <h3 id="pl-jumlah-transaksi" class="text-2xl font-black text-slate-800">0</h3>
+            <p class="text-xs text-slate-400 mt-1">Jumlah kwitansi pembayaran valid</p>
+        </div>
+
+        <!-- SISWA MEMBAYAR -->
+        <div class="bg-white/95 rounded-2xl border border-violet-200/60 border-t-4 border-t-violet-500 shadow-sm hover:shadow-md transition-all p-5">
+            <div class="flex justify-between items-start mb-3">
+                <span class="text-xs font-extrabold uppercase tracking-wider text-violet-700/80">Siswa Membayar</span>
+                <div class="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center text-lg">
+                    <i class="fas fa-users"></i>
+                </div>
+            </div>
+            <h3 id="pl-jumlah-siswa" class="text-2xl font-black text-slate-800">0</h3>
+            <p class="text-xs text-slate-400 mt-1">Jumlah siswa melakukan pembayaran</p>
+        </div>
+
+    </div>
+
+    <!-- REKAP PER ITEM (GRAFIK BATANG HORIZONTAL DINAMIS) -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-cyan-100/90 shadow-sm overflow-hidden mb-6">
+        <div class="p-5 border-b border-cyan-100 bg-gradient-to-r from-cyan-50/70 via-sky-50/40 to-white flex flex-wrap justify-between items-center gap-3">
+            <div>
+                <h3 class="font-black text-base text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-gradient-to-b from-cyan-400 to-cyan-600 rounded-full"></span>
+                    Grafik Rekap Penerimaan per Item
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5 ml-3.5">
+                    Proporsi penerimaan dinamis berdasarkan konfigurasi item di Pengaturan.
+                </p>
+            </div>
+            <span class="text-[11px] font-bold text-cyan-700 bg-white border border-cyan-200/70 px-3 py-1 rounded-full">
+                <i class="fas fa-chart-bar mr-1"></i> Dinamis
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left">
+                <tbody id="pl-tabel-rekap-item">
+                    <tr>
+                        <td colspan="3" class="text-center py-10 text-slate-400">
+                            Menunggu data...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- DETAIL TRANSAKSI PENERIMAAN (KONSEP GABUNGAN LEGA) -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-cyan-100/90 shadow-sm overflow-hidden">
+        <div class="p-5 border-b border-cyan-100 bg-gradient-to-r from-cyan-50/70 via-sky-50/40 to-white flex items-center justify-between">
+            <div>
+                <h3 class="font-black text-base text-slate-800 flex items-center gap-2">
+                    <span class="w-1.5 h-5 bg-gradient-to-b from-cyan-400 to-cyan-600 rounded-full"></span>
+                    Detail Transaksi Penerimaan
+                </h3>
+                <p class="text-xs text-slate-500 mt-0.5 ml-3.5">
+                    Rincian pembayaran dengan nama siswa utuh dan tanggal di bawahnya.
+                </p>
+            </div>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-sm text-left border-collapse">
+                <thead class="bg-cyan-50/90 text-cyan-900/80 uppercase text-[11px] font-extrabold tracking-wider border-b border-cyan-100">
+                    <tr>
+                        <th class="px-5 py-4 min-w-[240px]">Siswa, Tanggal &amp; Kelas</th>
+                        <th class="px-4 py-4 min-w-[160px]">Item &amp; Qty</th>
+                        <th class="px-4 py-4 text-right whitespace-nowrap">Nominal</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Metode</th>
+                        <th class="px-4 py-4 whitespace-nowrap">Petugas</th>
+                    </tr>
+                </thead>
+                <tbody id="pl-tabel-detail" class="divide-y divide-cyan-50/80">
+                    <tr>
+                        <td colspan="5" class="text-center py-8 text-slate-400">
+                            Menunggu data transaksi...
+                        </td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
     </div>
 
 </div>
-
-
-<!-- ========================================== -->
-<!-- DETAIL TRANSAKSI PENERIMAAN -->
-<!-- ========================================== -->
-<div class="bg-white rounded-2xl border border-slate-100 shadow-sm overflow-hidden mt-6">
-
-    <div class="p-5 border-b border-slate-100">
-        <h3 class="font-black text-lg text-slate-800">
-            <i class="fas fa-list-alt text-cyan-600 mr-2"></i>
-            Detail Transaksi Penerimaan
-        </h3>
-        <p class="text-sm text-slate-500 mt-1">
-            Rincian pembayaran berdasarkan hasil filter
-        </p>
-    </div>
-
-    <div class="overflow-x-auto">
-        <table class="w-full text-sm text-left">
-
-            <thead class="bg-slate-50 text-slate-600">
-                <tr>
-                    <th class="px-4 py-4">Tanggal</th>
-                    <th class="px-4 py-4">Nama Siswa</th>
-                    <th class="px-4 py-4">Kelas</th>
-                    <th class="px-4 py-4">Nama Item</th>
-                    <th class="px-4 py-4 text-center">Jumlah</th>
-                    <th class="px-4 py-4 text-right">Nominal</th>
-                    <th class="px-4 py-4">Metode</th>
-                    <th class="px-4 py-4">Petugas</th>
-                </tr>
-            </thead>
-
-          
-            <tbody id="pl-tabel-detail">
-                <tr>
-                    <td colspan="8" class="text-center py-8 text-slate-400">
-                        Menunggu data transaksi...
-                    </td>
-                </tr>
-            </tbody>
-
-        </table>
-    </div>
-
-</div>
-
 <!-- AKHIR HALAMAN PENERIMAAN LAINNYA -->
-</div> <!-- TUTUP VIEW-PENERIMAAN-LAINNYA -->
 
 
 <!-- ========================================== -->
@@ -19956,8 +19882,8 @@ function renderDashboardPenerimaanLainnya() {
     document.getElementById('pl-jumlah-siswa').innerText =
         siswaUnik.size.toLocaleString('id-ID');
 
-    // MENAMPILKAN REKAP ITEM
-
+// MENAMPILKAN REKAP ITEM (GRAFIK BATANG HORIZONTAL DINAMIS)
+    
     const tbody = document.getElementById('pl-tabel-rekap-item');
 
     if (!tbody) return;
@@ -19967,64 +19893,82 @@ function renderDashboardPenerimaanLainnya() {
     });
 
     if (daftarItem.length === 0) {
+        tbody.innerHTML = `
+            <tr>
+                <td colspan="3" class="text-center py-10 text-slate-400">
+                    <i class="fas fa-inbox text-3xl text-cyan-200 mb-3 block"></i>
+                    Belum ada penerimaan pembayaran yang valid.
+                </td>
+            </tr>`;
+
+        renderDetailPenerimaanLainnya(dataValid);
+        return;
+    }
+
+    const totalMaks = Math.max(...daftarItem.map(i => i.Total), 1);
+    const totalSemua = daftarItem.reduce((acc, i) => acc + i.Total, 0) || 1;
+    const warnaBar = [
+        'from-cyan-500 to-sky-500',
+        'from-emerald-500 to-teal-500',
+        'from-blue-500 to-indigo-500',
+        'from-violet-500 to-purple-500',
+        'from-amber-400 to-orange-500',
+        'from-rose-400 to-pink-500'
+    ];
 
     tbody.innerHTML = `
         <tr>
-            <td colspan="3" class="text-center py-10 text-slate-400">
-                <i class="fas fa-inbox text-3xl mb-3 block"></i>
-                Belum ada penerimaan pembayaran yang valid.
+            <td colspan="3" class="p-5">
+                <div class="space-y-4">
+                    ${daftarItem.map(function(item, idx) {
+                        const icon = getIconPenerimaan(item.Kategori);
+                        const lebarPersen = Math.max(4, Math.round((item.Total / totalMaks) * 100));
+                        const kontribusiPersen = ((item.Total / totalSemua) * 100).toFixed(1);
+                        const grad = warnaBar[idx % warnaBar.length];
+
+                        return `
+                            <div class="group p-3.5 rounded-xl bg-slate-50/70 hover:bg-cyan-50/50 border border-slate-100 hover:border-cyan-200/70 transition-all">
+                                <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                    <div class="flex items-center gap-3 min-w-0">
+                                        <div class="w-9 h-9 rounded-xl bg-white border border-cyan-100 shadow-sm flex items-center justify-center flex-shrink-0">
+                                            <i class="fas ${icon} text-cyan-600 text-sm"></i>
+                                        </div>
+                                        <div class="min-w-0">
+                                            <div class="font-bold text-slate-800 text-sm leading-snug break-words">
+                                                ${escapeHtmlPenerimaan(item.Nama_Item)}
+                                            </div>
+                                            <div class="text-[11px] text-slate-500 font-medium">
+                                                ${escapeHtmlPenerimaan(item.Kategori || 'Umum')} • ${item.Jumlah_Pembayaran.toLocaleString('id-ID')} pembayaran
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="text-right whitespace-nowrap">
+                                        <div class="font-black text-cyan-700 text-sm">
+                                            ${formatRupiahPenerimaan(item.Total)}
+                                        </div>
+                                        <div class="text-[11px] font-bold text-slate-400">
+                                            ${kontribusiPersen}% dari total
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="w-full h-2.5 bg-slate-200/70 rounded-full overflow-hidden">
+                                    <div class="h-full rounded-full bg-gradient-to-r ${grad} transition-all duration-700 ease-out"
+                                         style="width: ${lebarPersen}%;"></div>
+                                </div>
+                            </div>`;
+                    }).join('')}
+                </div>
             </td>
         </tr>`;
 
-    // Kosongkan atau tampilkan pesan pada tabel detail juga
-    renderDetailPenerimaanLainnya(dataValid);
-
-    return;
-}
-
-    tbody.innerHTML = daftarItem.map(function(item) {
-
-        const icon = getIconPenerimaan(item.Kategori);
-
-        return `
-            <tr class="border-t border-slate-100 hover:bg-slate-50">
-
-                <td class="px-5 py-4">
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-xl bg-cyan-50 flex items-center justify-center">
-                            <i class="fas ${icon} text-cyan-600"></i>
-                        </div>
-
-                        <div>
-                            <div class="font-bold text-slate-800">
-                                ${escapeHtmlPenerimaan(item.Nama_Item)}
-                            </div>
-                            <div class="text-xs text-slate-400">
-                                ${escapeHtmlPenerimaan(item.Kategori)}
-                            </div>
-                        </div>
-                    </div>
-                </td>
-
-                <td class="px-5 py-4 text-center font-semibold text-slate-600">
-                    ${item.Jumlah_Pembayaran.toLocaleString('id-ID')}
-                </td>
-
-                <td class="px-5 py-4 text-right font-black text-cyan-700 whitespace-nowrap">
-                    ${formatRupiahPenerimaan(item.Total)}
-                </td>
-
-            </tr>`;
-    }).join('');
-
     // Tampilkan detail transaksi sesuai filter
-renderDetailPenerimaanLainnya(dataValid);
+    renderDetailPenerimaanLainnya(dataValid);
 
 }
 
 
 // ==========================================
-// TABEL DETAIL TRANSAKSI PENERIMAAN
+// TABEL DETAIL TRANSAKSI PENERIMAAN (KONSEP GABUNGAN LEGA)
 // ==========================================
 
 function renderDetailPenerimaanLainnya(data) {
@@ -20036,7 +19980,8 @@ function renderDetailPenerimaanLainnya(data) {
     if (!data || data.length === 0) {
         tbody.innerHTML = `
             <tr>
-                <td colspan="8" class="text-center py-8 text-slate-400">
+                <td colspan="5" class="text-center py-10 text-slate-400 italic">
+                    <i class="fas fa-folder-open text-3xl text-cyan-200 mb-2 block"></i>
                     Tidak ada transaksi yang sesuai dengan filter.
                 </td>
             </tr>`;
@@ -20053,46 +19998,54 @@ function renderDetailPenerimaanLainnya(data) {
     tbody.innerHTML = daftar.map(function(item) {
 
         const tanggalTampil = item.Tanggal
-    ? formatTanggalTampilan(item.Tanggal, false, true)
-    : '-';
+            ? formatTanggalTampilan(item.Tanggal, false, true)
+            : '-';
 
         const namaItem =
             item.Nama_Item_Terkini ||
             item.Nama_Item_Snapshot ||
             '-';
 
+        const metodeText = String(item.Metode || '-');
+        const badgeMetode = metodeText.toLowerCase() === 'transfer'
+            ? 'bg-blue-50 text-blue-700 border border-blue-200'
+            : 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+
         return `
-            <tr class="border-t border-slate-100 hover:bg-slate-50">
+            <tr class="hover:bg-cyan-50/45 transition-colors duration-150">
 
-                <td class="px-4 py-4 whitespace-nowrap text-slate-600">
-                    ${escapeHtmlPenerimaan(tanggalTampil)}
+                <td class="px-5 py-3.5 min-w-[240px] align-middle">
+                    <div class="font-bold text-slate-800 whitespace-normal break-words leading-snug">
+                        ${escapeHtmlPenerimaan(item.Nama_Siswa || '-')}
+                    </div>
+                    <div class="text-[11px] font-medium text-slate-500 mt-0.5 flex flex-wrap items-center gap-x-2 gap-y-0.5">
+                        <span><i class="far fa-calendar-alt text-cyan-500 mr-1"></i>${escapeHtmlPenerimaan(tanggalTampil)}</span>
+                        <span class="px-2 py-0.5 rounded-md bg-cyan-50 border border-cyan-100 text-cyan-800 font-bold text-[10px]">
+                            ${escapeHtmlPenerimaan(item.Kelas || '-')}
+                        </span>
+                    </div>
                 </td>
 
-                <td class="px-4 py-4 font-semibold text-slate-800">
-                    ${escapeHtmlPenerimaan(item.Nama_Siswa || '-')}
+                <td class="px-4 py-3.5 min-w-[160px] align-middle">
+                    <div class="font-semibold text-slate-700 leading-snug break-words">
+                        ${escapeHtmlPenerimaan(namaItem)}
+                    </div>
+                    <div class="text-[11px] font-bold text-cyan-600 mt-0.5">
+                        Qty: ${Number(item.Jumlah || 0).toLocaleString('id-ID')}
+                    </div>
                 </td>
 
-                <td class="px-4 py-4 text-slate-600">
-                    ${escapeHtmlPenerimaan(item.Kelas || '-')}
-                </td>
-
-                <td class="px-4 py-4">
-                    ${escapeHtmlPenerimaan(namaItem)}
-                </td>
-
-                <td class="px-4 py-4 text-center">
-                    ${Number(item.Jumlah || 0).toLocaleString('id-ID')}
-                </td>
-
-                <td class="px-4 py-4 text-right font-bold text-cyan-700 whitespace-nowrap">
+                <td class="px-4 py-3.5 text-right font-black text-cyan-700 whitespace-nowrap align-middle">
                     ${formatRupiahPenerimaan(item.Nominal_Laporan)}
                 </td>
 
-                <td class="px-4 py-4">
-                    ${escapeHtmlPenerimaan(item.Metode || '-')}
+                <td class="px-4 py-3.5 text-center whitespace-nowrap align-middle">
+                    <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide ${badgeMetode}">
+                        ${escapeHtmlPenerimaan(metodeText)}
+                    </span>
                 </td>
 
-                <td class="px-4 py-4">
+                <td class="px-4 py-3.5 text-xs font-medium text-slate-600 align-middle">
                     ${escapeHtmlPenerimaan(item.Petugas || '-')}
                 </td>
 
