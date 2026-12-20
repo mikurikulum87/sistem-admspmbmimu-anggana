@@ -20509,7 +20509,7 @@ window.addEventListener('load', function () {
     setTimeout(sinkronFilterLaporan, 1000);
 });
 
-/**
+  /**
    * Menampilkan dialog konfirmasi keluar (logout) yang smooth
    * menggunakan SweetAlert2 (tema Soft Cyan MI Miftahul Ulum).
    */
@@ -20554,25 +20554,47 @@ window.addEventListener('load', function () {
 
           // Beri jeda singkat agar animasi loading terlihat halus sebelum logout berjalan
           setTimeout(function () {
-            if (typeof logout === 'function') {
-              logout();
-            } else if (typeof doLogout === 'function') {
-              const btnKeluar = document.querySelector('button[onclick*="konfirmasiKeluar"]');
-              const dummyEvent = { currentTarget: btnKeluar || document.body, target: btnKeluar || document.body };
-              doLogout(dummyEvent);
+            const token =
+              (typeof currentToken !== 'undefined' && currentToken)
+                ? currentToken
+                : localStorage.getItem('sessionToken');
+
+            function selesaikanLogout() {
+              try {
+                localStorage.removeItem('sessionToken');
+                if (typeof currentToken !== 'undefined') currentToken = null;
+              } catch (e) {}
+              window.location.reload();
+            }
+
+            // Cabut sesi di server jika fungsi logout tersedia, lalu reload halaman
+            if (
+              token &&
+              typeof google !== 'undefined' &&
+              google.script &&
+              google.script.run
+            ) {
+              try {
+                google.script.run
+                  .withSuccessHandler(selesaikanLogout)
+                  .withFailureHandler(selesaikanLogout)
+                  .logout(token);
+                // Fallback pengaman: maksimal 2,5 detik pasti keluar
+                setTimeout(selesaikanLogout, 2500);
+              } catch (err) {
+                selesaikanLogout();
+              }
             } else {
-              // Fallback jika nama fungsi logout berbeda
-              localStorage.removeItem('sessionToken');
-              location.reload();
+              selesaikanLogout();
             }
           }, 600);
         }
       });
     } else {
       // Fallback jika SweetAlert2 gagal dimuat
-      if (typeof logout === 'function') logout();
+      if (typeof doLogout === 'function') doLogout();
     }
   }
-  </script>
+</script>
 </body>
 </html>
