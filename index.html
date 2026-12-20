@@ -20557,7 +20557,9 @@ window.addEventListener('load', function () {
             if (typeof logout === 'function') {
               logout();
             } else if (typeof doLogout === 'function') {
-              doLogout();
+              const btnKeluar = document.querySelector('button[onclick*="konfirmasiKeluar"]');
+              const dummyEvent = { currentTarget: btnKeluar || document.body, target: btnKeluar || document.body };
+              doLogout(dummyEvent);
             } else {
               // Fallback jika nama fungsi logout berbeda
               localStorage.removeItem('sessionToken');
