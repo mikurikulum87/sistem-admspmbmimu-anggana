@@ -21314,17 +21314,23 @@ function cetakIdentitasSatu(data) {
             font-size: 11pt;
             line-height: 1.3;
             background: #e2e8f0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
         }
         .sheet {
             width: 210mm;
             height: 296mm;
             margin: 10px auto;
             padding: 12mm 16mm;
-            background: #fff;
+            background-color: #fff;
+            /* Tanda air (watermark) diagonal berulang MI Miftahul Ulum Anggana */
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.065)' font-family='Times New Roman, serif' font-size='15' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>");
+            background-repeat: repeat;
             box-shadow: 0 4px 16px rgba(0,0,0,0.12);
             display: flex;
             flex-direction: column;
             overflow: hidden;
+            position: relative;
         }
         .kop {
             display: flex;
@@ -21418,7 +21424,11 @@ function cetakIdentitasSatu(data) {
             color: #444;
         }
         @media print {
-            body { background: #fff; }
+            body {
+                background: #fff;
+                -webkit-print-color-adjust: exact !important;
+                print-color-adjust: exact !important;
+            }
             .sheet {
                 width: 100%;
                 height: 274mm;
@@ -21426,6 +21436,9 @@ function cetakIdentitasSatu(data) {
                 padding: 0;
                 box-shadow: none;
                 page-break-after: avoid;
+                /* Pastikan tanda air tetap tercetak di PDF */
+                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.065)' font-family='Times New Roman, serif' font-size='15' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>") !important;
+                background-repeat: repeat !important;
             }
         }
     </style>
@@ -21433,8 +21446,7 @@ function cetakIdentitasSatu(data) {
 <body>
     <div class="sheet">
         <div class="kop">
-            <!-- GANTI URL DI BAWAH DENGAN LINK LOGO KEMENAG ANDA -->
-            <img src="https://ibb.co.com/DfBLLWJX"
+            <img src="https://iili.io/nhwEXtQp.png"
                  onerror="this.style.display='none'"
                  class="logo-kiri"
                  alt="Logo Kemenag">
