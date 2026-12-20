@@ -1704,54 +1704,71 @@ body.print-mode-laporan .lap-nama-ttd {
     </div>
 </div>
 
-            <!-- 2. Data Siswa -->
-            <div id="view-data-siswa" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 hidden">
-                <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
-                    <div>
-                        <h2 class="text-2xl font-black text-slate-800 tracking-tight">Data Siswa</h2>
-                        <p class="text-slate-500 text-sm">Kelola data tagihan dan status siswa.</p>
-                    </div>
-                    <div class="flex gap-2 w-full md:w-auto">
-                        <button onclick="openModalSiswa()" class="flex-1 md:flex-none bg-cyan-600 text-white px-4 py-2.5 rounded-xl font-bold hover:bg-cyan-700 shadow-sm hover:shadow-md transition-all"><i class="fas fa-plus mr-1"></i> Tambah</button>
-                        <button onclick="openModalImport()" class="flex-1 md:flex-none bg-white border-2 border-cyan-100 text-cyan-700 px-4 py-2.5 rounded-xl font-bold hover:bg-cyan-50 hover:border-cyan-200 transition-all"><i class="fas fa-file-excel mr-1"></i> Impor</button>
-                    </div>
-                </div>
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden flex flex-col h-[calc(100vh-160px)]">
-                    <div class="p-4 bg-slate-50/80 flex flex-wrap lg:flex-nowrap gap-3 border-b border-slate-100">
-                        <div class="relative flex-1 min-w-[200px]">
-                            <i class="fas fa-search absolute left-3 top-3 text-slate-400"></i>
-                            <input type="text" id="search-siswa" placeholder="Cari Nama / NISN..." onkeyup="renderTableSiswa()" class="w-full pl-9 pr-3 py-2.5 border border-slate-200 rounded-xl focus:ring-2 focus:ring-cyan-500 outline-none text-sm font-medium bg-white">
-                        </div>
-                        <select id="filter-kelas" onchange="renderTableSiswa()" class="px-3 py-2.5 border border-slate-200 rounded-xl outline-none text-sm font-medium bg-white focus:ring-2 focus:ring-cyan-500"><option value="">Semua Kelas</option></select>
-                        <select id="filter-tapel" onchange="renderTableSiswa()" class="px-3 py-2.5 border border-slate-200 rounded-xl outline-none text-sm font-medium bg-white focus:ring-2 focus:ring-cyan-500"><option value="">Semua Tahun</option></select>
-                        <select id="filter-status" onchange="renderTableSiswa()" class="px-3 py-2.5 border border-slate-200 rounded-xl outline-none text-sm font-medium bg-white focus:ring-2 focus:ring-cyan-500">
-                            <option value="">Semua Status</option>
-                            <option value="Lunas">Lunas</option>
-                            <option value="Sedang Mencicil">Mencicil</option>
-                            <option value="Belum Bayar">Belum Bayar</option>
-                            <option value="Terlambat">Terlambat</option>
-                            <option value="Diperpanjang">Diperpanjang</option>
-                            <option value="Dibebaskan">Dibebaskan</option>
-                        </select>
-                    </div>
-                    <div class="overflow-auto flex-1 relative bg-white">
-                        <table class="w-full text-left border-collapse text-sm">
-                            <thead class="bg-white sticky top-0 shadow-sm text-slate-500 uppercase text-xs z-10 font-bold tracking-wider">
-                                <tr>
-                                    <th class="px-4 py-4 whitespace-nowrap">NISN / NIS</th>
-                                    <th class="px-4 py-4 whitespace-nowrap">Nama Siswa</th>
-                                    <th class="px-4 py-4 text-center whitespace-nowrap">Kls</th>
-                                    <th class="px-4 py-4 text-right whitespace-nowrap">Target</th>
-                                    <th class="px-4 py-4 text-right whitespace-nowrap">Tunggakan</th>
-                                    <th class="px-4 py-4 text-center whitespace-nowrap">Status</th>
-                                    <th class="px-4 py-4 text-center whitespace-nowrap">Aksi</th>
-                                </tr>
-                            </thead>
-                            <tbody id="tbody-siswa" class="divide-y divide-slate-50"></tbody>
-                        </table>
-                    </div>
-                </div>
+            <!-- 2. Data Siswa (Soft Cyan Elegan & Nama Utuh) -->
+<div id="view-data-siswa" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 bg-gradient-to-br from-cyan-50/90 via-sky-50/60 to-slate-50 hidden">
+    <!-- Header -->
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
+        <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100/80 border border-cyan-200/70 text-cyan-800 text-[11px] font-bold uppercase tracking-wider mb-2 shadow-sm">
+                <i class="fas fa-user-graduate text-cyan-600"></i>
+                Master Data Siswa
             </div>
+            <h2 class="text-2xl lg:text-3xl font-black text-slate-800 tracking-tight">Data Siswa</h2>
+            <p class="text-slate-500 text-sm mt-0.5">Kelola data tagihan dan status pembayaran siswa secara lengkap.</p>
+        </div>
+        <div class="flex gap-2.5 w-full md:w-auto">
+            <button onclick="openModalSiswa()" class="flex-1 md:flex-none bg-gradient-to-r from-cyan-600 to-sky-600 text-white px-5 py-2.5 rounded-xl font-bold hover:from-cyan-700 hover:to-sky-700 shadow-md shadow-cyan-600/25 hover:shadow-lg hover:-translate-y-0.5 transition-all">
+                <i class="fas fa-plus mr-1.5"></i> Tambah
+            </button>
+            <button onclick="openModalImport()" class="flex-1 md:flex-none bg-white border border-cyan-200 text-cyan-700 px-5 py-2.5 rounded-xl font-bold hover:bg-cyan-50 hover:border-cyan-300 shadow-sm transition-all">
+                <i class="fas fa-file-excel mr-1.5 text-emerald-600"></i> Impor
+            </button>
+        </div>
+    </div>
+
+    <!-- Card Tabel -->
+    <div class="bg-white/95 backdrop-blur-sm rounded-2xl shadow-sm border border-cyan-100/90 overflow-hidden flex flex-col h-[calc(100vh-195px)]">
+        <!-- Toolbar Pencarian & Filter -->
+        <div class="p-4 bg-gradient-to-r from-cyan-50/70 via-sky-50/40 to-white flex flex-wrap lg:flex-nowrap gap-3 border-b border-cyan-100">
+            <div class="relative flex-1 min-w-[220px]">
+                <i class="fas fa-search absolute left-3.5 top-3.5 text-cyan-500 text-sm"></i>
+                <input type="text" id="search-siswa" placeholder="Cari Nama Lengkap atau NISN..." onkeyup="renderTableSiswa()" class="w-full pl-10 pr-4 py-2.5 border border-cyan-200/80 rounded-xl focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 outline-none text-sm font-medium bg-white shadow-sm transition-all">
+            </div>
+            <select id="filter-kelas" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
+                <option value="">Semua Kelas</option>
+            </select>
+            <select id="filter-tapel" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
+                <option value="">Semua Tahun</option>
+            </select>
+            <select id="filter-status" onchange="renderTableSiswa()" class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40 focus:border-cyan-500 shadow-sm cursor-pointer hover:bg-cyan-50/40 transition-colors">
+                <option value="">Semua Status</option>
+                <option value="Lunas">Lunas</option>
+                <option value="Sedang Mencicil">Mencicil</option>
+                <option value="Belum Bayar">Belum Bayar</option>
+                <option value="Terlambat">Terlambat</option>
+                <option value="Diperpanjang">Diperpanjang</option>
+                <option value="Dibebaskan">Dibebaskan</option>
+            </select>
+        </div>
+
+        <!-- Tabel Data Siswa (Kolom Nama & NISN Digabung) -->
+        <div class="overflow-auto flex-1 relative bg-white">
+            <table class="w-full text-left border-collapse text-sm">
+                <thead class="bg-cyan-50/95 backdrop-blur-sm sticky top-0 shadow-sm text-cyan-900/80 uppercase text-[11px] z-10 font-extrabold tracking-wider border-b border-cyan-100">
+                    <tr>
+                        <th class="px-5 py-4 min-w-[230px]">Siswa (Nama &amp; NISN)</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Kls</th>
+                        <th class="px-4 py-4 text-right whitespace-nowrap">Target</th>
+                        <th class="px-4 py-4 text-right whitespace-nowrap">Tunggakan</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Status</th>
+                        <th class="px-4 py-4 text-center whitespace-nowrap">Aksi</th>
+                    </tr>
+                </thead>
+                <tbody id="tbody-siswa" class="divide-y divide-cyan-50/80"></tbody>
+            </table>
+        </div>
+    </div>
+</div>
 
             <!-- 3. Pembayaran -->
 <div id="view-transaksi" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 hidden">
@@ -10052,8 +10069,6 @@ async function loadDataSiswa() {
 
 
 
-
-
 function renderTableSiswa() {
     const q = document.getElementById('search-siswa').value.toLowerCase();
     const tapel = document.getElementById('filter-tapel').value;
@@ -10071,43 +10086,65 @@ function renderTableSiswa() {
     tb.innerHTML = '';
 
     if (!res.length) {
-        tb.innerHTML = `<tr><td colspan="7" class="text-center p-8 text-slate-400 font-medium italic">Tidak ada data yang sesuai filter.</td></tr>`;
+        tb.innerHTML = `<tr><td colspan="6" class="text-center p-10 text-slate-400 font-medium italic">
+            <i class="fas fa-folder-open text-3xl text-cyan-200 mb-2 block"></i>
+            Tidak ada data siswa yang sesuai filter.
+        </td></tr>`;
         return;
     }
 
     res.forEach(s => {
-        let badgeClass = 'bg-slate-100 text-slate-700';
-        if (s.Status_Kewajiban === 'Lunas') badgeClass = 'bg-emerald-100 text-emerald-800 border border-emerald-200';
-        else if (s.Status_Kewajiban === 'Sedang Mencicil') badgeClass = 'bg-blue-100 text-blue-800 border border-blue-200';
-        else if (s.Status_Kewajiban === 'Terlambat') badgeClass = 'bg-red-100 text-red-800 border border-red-200';
-        else if (s.Status_Kewajiban === 'Dibebaskan') badgeClass = 'bg-purple-100 text-purple-800 border border-purple-200';
-        else if (s.Status_Kewajiban === 'Diperpanjang') badgeClass = 'bg-yellow-100 text-yellow-800 border border-yellow-200';
-        else if (s.Status_Kewajiban === 'Belum Bayar') badgeClass = 'bg-orange-100 text-orange-800 border border-orange-200';
+        let badgeClass = 'bg-slate-100 text-slate-700 border border-slate-200';
+        if (s.Status_Kewajiban === 'Lunas') badgeClass = 'bg-emerald-50 text-emerald-700 border border-emerald-200';
+        else if (s.Status_Kewajiban === 'Sedang Mencicil') badgeClass = 'bg-blue-50 text-blue-700 border border-blue-200';
+        else if (s.Status_Kewajiban === 'Terlambat') badgeClass = 'bg-red-50 text-red-700 border border-red-200';
+        else if (s.Status_Kewajiban === 'Dibebaskan') badgeClass = 'bg-purple-50 text-purple-700 border border-purple-200';
+        else if (s.Status_Kewajiban === 'Diperpanjang') badgeClass = 'bg-amber-50 text-amber-700 border border-amber-200';
+        else if (s.Status_Kewajiban === 'Belum Bayar') badgeClass = 'bg-orange-50 text-orange-700 border border-orange-200';
 
         // Logika Kondisional Tombol Pembebasan / Batal Bebaskan
         let btnBebas = '';
         if (s.Status_Kewajiban === 'Dibebaskan') {
-            btnBebas = `<button onclick="confirmBatalBebas('${s.ID_Siswa}', '${s.Nama_Siswa.replace(/'/g, "\\'")}')" class="text-amber-500 mr-3 hover:text-amber-700 hover:scale-110 transition-transform" title="Batal Bebaskan Tagihan"><i class="fas fa-undo text-base"></i></button>`;
+            btnBebas = `<button onclick="confirmBatalBebas('${s.ID_Siswa}', '${String(s.Nama_Siswa || '').replace(/'/g, "\\'")}')" class="text-amber-500 hover:bg-amber-50 p-1.5 rounded-lg hover:text-amber-700 hover:scale-110 transition-all" title="Batal Bebaskan Tagihan"><i class="fas fa-undo text-sm"></i></button>`;
         } else {
-            btnBebas = `<button onclick='openPembebasan(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="text-purple-500 mr-3 hover:text-purple-700 hover:scale-110 transition-transform" title="Bebaskan Tagihan"><i class="fas fa-gift text-base"></i></button>`;
+            btnBebas = `<button onclick='openPembebasan(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="text-purple-500 hover:bg-purple-50 p-1.5 rounded-lg hover:text-purple-700 hover:scale-110 transition-all" title="Bebaskan Tagihan"><i class="fas fa-gift text-sm"></i></button>`;
         }
 
-        tb.innerHTML += `<tr>
-            <td class="p-4 font-medium text-slate-600 text-xs">${s.NISN || s.NIS || '-'}</td>
-            <td class="p-4 font-black text-slate-800 truncate max-w-[150px]">${s.Nama_Siswa}</td>
-            <td class="p-4 text-center font-bold text-slate-600">${s.Kelas}</td>
-            <td class="p-4 text-right text-xs font-bold text-slate-400">${formatRp(s.Target_Kewajiban)}</td>
-            <td class="p-4 text-right text-sm font-black text-red-500">${formatRp(s.Sisa_Kewajiban)}</td>
-            <td class="p-4 text-center"><span class="px-2.5 py-1 rounded-md text-[10px] font-black uppercase tracking-wide shadow-sm ${badgeClass}">${s.Status_Kewajiban}</span></td>
-            <td class="p-4 text-center whitespace-nowrap">
-                <button onclick='editSiswa(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="text-cyan-600 mr-3 hover:text-cyan-800 hover:scale-110 transition-transform" title="Edit"><i class="fas fa-edit text-base"></i></button>
-                ${btnBebas}
-                <button onclick='openPerpanjangan(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="text-amber-500 mr-3 hover:text-amber-700 hover:scale-110 transition-transform" title="Perpanjang Tempo"><i class="fas fa-calendar-plus text-base"></i></button>
-                <button onclick='hapusSiswa("${s.ID_Siswa}")' class="text-red-400 hover:text-red-600 hover:scale-110 transition-transform" title="Hapus"><i class="fas fa-trash text-base"></i></button>
+        const nisnText = s.NISN || s.NIS || '-';
+        const sisaNum = Number(s.Sisa_Kewajiban || 0);
+        const sisaClass = sisaNum > 0 ? 'text-rose-600' : 'text-emerald-600';
+
+        tb.innerHTML += `<tr class="hover:bg-cyan-50/45 transition-colors duration-150">
+            <td class="px-5 py-3.5 min-w-[230px] align-middle">
+                <div class="font-bold text-slate-800 whitespace-normal break-words leading-snug">${s.Nama_Siswa || '-'}</div>
+                <div class="text-[11px] font-medium text-slate-500 mt-0.5 flex items-center gap-1.5">
+                    <span class="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400"></span>
+                    NISN: ${nisnText}
+                </div>
+            </td>
+            <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-cyan-50 border border-cyan-100 text-cyan-800 text-xs font-bold">
+                    ${s.Kelas || '-'}
+                </span>
+            </td>
+            <td class="px-4 py-3.5 text-right text-xs font-semibold text-slate-500 whitespace-nowrap">${formatRp(s.Target_Kewajiban)}</td>
+            <td class="px-4 py-3.5 text-right text-sm font-black ${sisaClass} whitespace-nowrap">${formatRp(s.Sisa_Kewajiban)}</td>
+            <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                <span class="px-2.5 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wide shadow-sm ${badgeClass}">${s.Status_Kewajiban}</span>
+            </td>
+            <td class="px-4 py-3.5 text-center whitespace-nowrap">
+                <div class="inline-flex items-center gap-1">
+                    <button onclick='editSiswa(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="text-cyan-600 hover:bg-cyan-50 p-1.5 rounded-lg hover:text-cyan-800 hover:scale-110 transition-all" title="Edit"><i class="fas fa-edit text-sm"></i></button>
+                    ${btnBebas}
+                    <button onclick='openPerpanjangan(${JSON.stringify(s).replace(/'/g, "&#39;")})' class="text-amber-500 hover:bg-amber-50 p-1.5 rounded-lg hover:text-amber-700 hover:scale-110 transition-all" title="Perpanjang Tempo"><i class="fas fa-calendar-plus text-sm"></i></button>
+                    <button onclick='hapusSiswa("${s.ID_Siswa}")' class="text-red-400 hover:bg-red-50 p-1.5 rounded-lg hover:text-red-600 hover:scale-110 transition-all" title="Hapus"><i class="fas fa-trash text-sm"></i></button>
+                </div>
             </td>
         </tr>`;
     });
 }
+
+
 
 
 // ==========================================
