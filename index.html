@@ -20846,7 +20846,7 @@ window.addEventListener('load', function () {
     }
   }
 
-  // ============================================================================
+ // ============================================================================
 // LOGIKA FRONTEND FORM IDENTITAS SISWA BARU
 // Tempelkan di dalam <script> pada index.html
 // Pastikan di switchView(view) ditambahkan:
@@ -20930,6 +20930,36 @@ async function loadIdentitasSiswaBaru() {
             }
         })
         .getIdentitasSiswaBaru(token);
+}
+
+/**
+ * Refresh diam-diam (tanpa spinner) setiap 30 detik
+ * hanya saat halaman Form Identitas Siswa sedang aktif di layar.
+ */
+function refreshIdentitasOtomatis() {
+    const view = document.getElementById('view-identitas-siswa');
+    if (!view || view.classList.contains('hidden')) return;
+
+    const token = getTokenIdentitas();
+    if (!token || typeof google === 'undefined' || !google.script || !google.script.run) return;
+
+    google.script.run
+        .withSuccessHandler(async function (data) {
+            if (!Array.isArray(data)) return;
+            globalDataIdentitas = data;
+            try {
+                if (typeof AppCache !== 'undefined') {
+                    await AppCache.set('identitas_siswa_baru', data, 5 * 60 * 1000);
+                }
+            } catch (e) {}
+            renderTableIdentitasSiswa();
+        })
+        .getIdentitasSiswaBaru(token);
+}
+
+// Jalankan timer auto-refresh setiap 30 detik (30.000 ms)
+if (!window._timerRefreshIdentitas) {
+    window._timerRefreshIdentitas = setInterval(refreshIdentitasOtomatis, 30000);
 }
 
 /**
