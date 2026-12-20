@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Formulir Identitas Siswa Baru - MI Miftahul Ulum Anggana</title>
+    <link rel="icon" type="image/png" href="https://iili.io/BtQtIft.png">
+    <link rel="apple-touch-icon" href="https://iili.io/BtQtIft.png">
+
+    <!-- Koneksi langsung ke Backend Google Apps Script Anda -->
+    <script>
+      (function () {
+        window.SHIM_GAS_URL = 'https://script.google.com/macros/s/AKfycbxVJ85QnpNKzXHvxh8JnFEY5SDVeYGBevdiQ8nKXGCXvNxojWd2gZvKNYYHPeF1qsiQ/exec';
+
+        if (window.google && window.google.script && window.google.script.run) return;
+
+        function createRunner(successHandler, failureHandler) {
+          var runner = {};
+          runner.withSuccessHandler = function (fn) { return createRunner(fn, failureHandler); };
+          runner.withFailureHandler = function (fn) { return createRunner(successHandler, fn); };
+          return new Proxy(runner, {
+            get: function (target, prop) {
+              if (prop in target) return target[prop];
+              return function () {
+                var args = Array.prototype.slice.call(arguments);
+                fetch(window.SHIM_GAS_URL, {
+                  method: 'POST',
+                  redirect: 'follow',
+                  headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+                  body: JSON.stringify({ fn: String(prop), args: args })
+                })
+                  .then(function (res) {
+                    if (!res.ok) throw new Error('HTTP Error ' + res.status);
+                    return res.text();
+                  })
+                  .then(function (text) {
+                    var json = JSON.parse(text);
+                    if (json && json.ok) {
+                      if (typeof successHandler === 'function') successHandler(json.data);
+                    } else {
+                      var msg = (json && json.error) ? json.error : 'Terjadi kesalahan pada server.';
+                      if (typeof failureHandler === 'function') failureHandler(new Error(msg));
+                    }
+                  })
+                  .catch(function (err) {
+                    if (typeof failureHandler === 'function') failureHandler(err);
+                  });
+              };
+            }
+          });
+        }
+
+        window.google = window.google || {};
+        window.google.script = window.google.script || {};
+        window.google.script.run = createRunner(null, null);
+      })();
+    </script>
+
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-cyan-50 via-sky-50 to-slate-100">
+    <div class="max-w-2xl mx-auto px-4 py-6 sm:py-10">
+
+        <!-- Header Elegan Soft Cyan -->
+        <div class="bg-gradient-to-r from-cyan-800 via-cyan-700 to-sky-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-cyan-900/15 mb-6 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 bg-cyan-300/20 rounded-full blur-2xl"></div>
+            <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-sky-300/20 rounded-full blur-2xl"></div>
+
+            <div class="relative z-10">
+                <div class="w-16 h-16 bg-white rounded-full p-2 mx-auto mb-3 shadow-lg">
+                    <img src="https://iili.io/BtQtIft.png" alt="Logo" class="w-full h-full object-contain">
+                </div>
+                <p class="text-[11px] font-bold uppercase tracking-widest text-cyan-200">MI Miftahul Ulum Anggana</p>
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-1">Formulir Identitas Siswa Baru</h1>
+                <p class="text-xs sm:text-sm text-cyan-100 mt-1.5 max-w-md mx-auto">
+                    Silakan lengkapi biodata calon peserta didik dengan benar sesuai dokumen resmi (KK/Akta Lahir).
+                </p>
+            </div>
+        </div>
+
+        <!-- Card Formulir Mobile-Friendly -->
+        <form id="form-publik-identitas" onsubmit="konfirmasiKirimFormPublik(event)"
+              class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-lg border border-cyan-100 p-5 sm:p-8 space-y-6">
+
+            <!-- Bagian 1: Data Calon Siswa -->
+            <div>
+                <h2 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
+                    Data Peserta Didik (Poin 1–12)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">1. Nama Lengkap Peserta Didik <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Nama_Peserta_Didik" required placeholder="Sesuai Akta Lahir / KK"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">2. NIS (Jika ada)</label>
+                        <input type="text" id="pub-NIS" placeholder="Opsional"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">3. NISN (Jika ada)</label>
+                        <input type="text" id="pub-NISN" placeholder="Opsional"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">4a. Tempat Lahir <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Tempat_Lahir" required placeholder="Contoh: Anggana"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">4b. Tanggal Lahir <span class="text-red-500">*</span></label>
+                        <input type="date" id="pub-Tanggal_Lahir" required
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">5. Jenis Kelamin <span class="text-red-500">*</span></label>
+                        <select id="pub-Jenis_Kelamin" required
+                                class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">6. Agama</label>
+                        <input type="text" id="pub-Agama" value="Islam"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">7. Status dalam Keluarga</label>
+                        <input type="text" id="pub-Status_Dalam_Keluarga" value="Anak Kandung"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">8. Anak ke</label>
+                        <input type="number" min="1" id="pub-Anak_Ke" placeholder="Contoh: 1"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">9. Alamat Lengkap Peserta Didik <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Alamat_Peserta_Didik" required placeholder="Jalan, RT/RW, Desa/Kelurahan"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">10. No. Telepon / WA Orang Tua <span class="text-red-500">*</span></label>
+                        <input type="tel" id="pub-No_Telp_HP" required placeholder="08xxxxxxxxxx"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">11. Sekolah Asal (TK/RA/PAUD)</label>
+                        <input type="text" id="pub-Sekolah_Asal" placeholder="Kosongkan jika tidak ada"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 2: Data Orang Tua -->
+            <div class="pt-4 border-t border-slate-100">
+                <h2 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
+                    Data Orang Tua (Poin 13–15)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">13a. Nama Ayah <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Nama_Ayah" required
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">13b. Nama Ibu <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Nama_Ibu" required
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">14. Alamat Orang Tua</label>
+                        <input type="text" id="pub-Alamat_Orang_Tua" placeholder="Kosongkan jika sama dengan alamat siswa"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">15a. Pekerjaan Ayah</label>
+                        <input type="text" id="pub-Pekerjaan_Ayah"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">15b. Pekerjaan Ibu</label>
+                        <input type="text" id="pub-Pekerjaan_Ibu"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bagian 3: Data Wali (Opsional) -->
+            <div class="pt-4 border-t border-slate-100">
+                <h2 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-slate-300 rounded-full"></span>
+                    Data Wali Siswa (Opsional - Poin 16)
+                </h2>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">16a. Nama Wali Siswa</label>
+                        <input type="text" id="pub-Nama_Wali"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">16b. Pekerjaan Wali</label>
+                        <input type="text" id="pub-Pekerjaan_Wali"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">16c. Alamat Wali Siswa</label>
+                        <input type="text" id="pub-Alamat_Wali"
+                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tombol Kirim -->
+            <div class="pt-2">
+                <button type="submit" id="btn-pub-kirim"
+                        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white font-black text-sm shadow-lg shadow-cyan-600/25 transition-all active:scale-95">
+                    <i class="fas fa-paper-plane mr-2"></i> Kirim Formulir Identitas
+                </button>
+            </div>
+        </form>
+
+        <p class="text-center text-[11px] text-slate-400 mt-6 font-medium">
+            &copy; MI Miftahul Ulum Anggana &bull; Formulir Resmi Peserta Didik Baru
+        </p>
+    </div>
+
+    <script>
+        function konfirmasiKirimFormPublik(e) {
+            e.preventDefault();
+
+            const getVal = id => (document.getElementById('pub-' + id)?.value || '').trim();
+            const payload = {
+                Sumber: 'Online',
+                Nama_Peserta_Didik: getVal('Nama_Peserta_Didik'),
+                NIS: getVal('NIS'),
+                NISN: getVal('NISN'),
+                Tempat_Lahir: getVal('Tempat_Lahir'),
+                Tanggal_Lahir: getVal('Tanggal_Lahir'),
+                Jenis_Kelamin: getVal('Jenis_Kelamin'),
+                Agama: getVal('Agama') || 'Islam',
+                Status_Dalam_Keluarga: getVal('Status_Dalam_Keluarga') || 'Anak Kandung',
+                Anak_Ke: getVal('Anak_Ke'),
+                Alamat_Peserta_Didik: getVal('Alamat_Peserta_Didik'),
+                No_Telp_HP: getVal('No_Telp_HP'),
+                Sekolah_Asal: getVal('Sekolah_Asal'),
+                Diterima_Di_Kelas: 'I',
+                Diterima_Pada_Tanggal: '',
+                Nama_Ayah: getVal('Nama_Ayah'),
+                Nama_Ibu: getVal('Nama_Ibu'),
+                Alamat_Orang_Tua: getVal('Alamat_Orang_Tua') || getVal('Alamat_Peserta_Didik'),
+                Pekerjaan_Ayah: getVal('Pekerjaan_Ayah'),
+                Pekerjaan_Ibu: getVal('Pekerjaan_Ibu'),
+                Nama_Wali: getVal('Nama_Wali'),
+                Pekerjaan_Wali: getVal('Pekerjaan_Wali'),
+                Alamat_Wali: getVal('Alamat_Wali')
+            };
+
+            const ringkasanHtml = `
+                <div class="text-left text-xs space-y-1.5 bg-cyan-50/70 border border-cyan-100 rounded-xl p-3.5 text-slate-700">
+                    <div><span class="text-slate-400">Nama:</span> <strong>${payload.Nama_Peserta_Didik}</strong></div>
+                    <div><span class="text-slate-400">NISN:</span> <strong>${payload.NISN || '-'}</strong></div>
+                    <div><span class="text-slate-400">TTL:</span> <strong>${payload.Tempat_Lahir}, ${payload.Tanggal_Lahir}</strong></div>
+                    <div><span class="text-slate-400">Sekolah Asal:</span> <strong>${payload.Sekolah_Asal || '-'}</strong></div>
+                    <div><span class="text-slate-400">Ayah / Ibu:</span> <strong>${payload.Nama_Ayah} / ${payload.Nama_Ibu}</strong></div>
+                    <div><span class="text-slate-400">No. HP/WA:</span> <strong>${payload.No_Telp_HP}</strong></div>
+                </div>
+                <p class="text-xs text-slate-500 mt-3">Pastikan data di atas sudah benar sebelum dikirim.</p>
+            `;
+
+            Swal.fire({
+                title: 'Periksa Kembali Data Anda',
+                html: ringkasanHtml,
+                icon: 'question',
+                showCancelButton: true,
+                confirmButtonText: '<i class="fas fa-check mr-1"></i> Ya, Kirim Sekarang',
+                cancelButtonText: 'Periksa Ulang',
+                confirmButtonColor: '#0891b2',
+                cancelButtonColor: '#64748b',
+                reverseButtons: true
+            }).then(result => {
+                if (!result.isConfirmed) return;
+
+                Swal.fire({
+                    title: 'Mengirim Formulir...',
+                    text: 'Mohon tunggu sebentar.',
+                    allowOutsideClick: false,
+                    showConfirmButton: false,
+                    didOpen: () => Swal.showLoading()
+                });
+
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        document.getElementById('form-publik-identitas').reset();
+                        Swal.fire({
+                            icon: 'success',
+                            title: 'Formulir Berhasil Terkirim!',
+                            html: `<p class="text-sm text-slate-600">Terima kasih, data atas nama <strong>${(res && res.nama) ? res.nama : payload.Nama_Peserta_Didik}</strong> telah berhasil tersimpan di sistem MI Miftahul Ulum Anggana.</p>`,
+                            confirmButtonText: 'Selesai',
+                            confirmButtonColor: '#059669'
+                        });
+                    })
+                    .withFailureHandler(function (err) {
+                        Swal.fire({
+                            icon: 'error',
+                            title: 'Gagal Mengirim',
+                            text: (err && err.message) ? err.message : 'Terjadi kesalahan, silakan coba lagi.'
+                        });
+                    })
+                    .submitIdentitasSiswaBaruPublik(payload);
+            });
+        }
+    </script>
+</body>
+</html>
