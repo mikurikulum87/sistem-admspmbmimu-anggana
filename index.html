@@ -21639,17 +21639,42 @@ function cetakIdentitasSatu(data) {
     // Otomatis aktifkan mode formulir publik jika URL mengandung ?form=identitas
     (function () {
         const params = new URLSearchParams(window.location.search);
-        if (params.get('form') === 'identitas') {
-            document.addEventListener('DOMContentLoaded', function () {
-                // Sembunyikan loading sesi & halaman login jika ada
-                ['session-loading', 'login-screen', 'sidebar', 'app-container'].forEach(id => {
-                    const el = document.getElementById(id);
-                    if (el) el.classList.add('hidden');
-                });
-                const wrap = document.getElementById('public-form-identitas-wrap');
-                if (wrap) wrap.classList.remove('hidden');
+        if (params.get('form') !== 'identitas') return;
+
+        function aktifkanFormPublik() {
+            // 1. Sembunyikan seluruh elemen admin / loading / login / sidebar
+            [
+                'session-loading',
+                'login-screen',
+                'sidebar',
+                'app-container',
+                'view-identitas-siswa',
+                'view-data-siswa',
+                'view-dashboard'
+            ].forEach(id => {
+                const el = document.getElementById(id);
+                if (el) el.classList.add('hidden');
             });
+
+            document.querySelectorAll('.app-view-section').forEach(el => {
+                el.classList.add('hidden');
+            });
+
+            // 2. Tampilkan formulir publik penuh di layar
+            const wrap = document.getElementById('public-form-identitas-wrap');
+            if (wrap) {
+                wrap.classList.remove('hidden');
+                wrap.style.display = 'block';
+                wrap.style.zIndex = '99999';
+            }
         }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', aktifkanFormPublik);
+        } else {
+            aktifkanFormPublik();
+        }
+        window.addEventListener('load', aktifkanFormPublik);
     })();
 
     /**
@@ -21739,7 +21764,6 @@ function cetakIdentitasSatu(data) {
                 .submitIdentitasSiswaBaruPublik(payload);
         });
     }
-
-  </script>
+</script>
 </body>
 </html>
