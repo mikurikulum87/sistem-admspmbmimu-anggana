@@ -21274,27 +21274,6 @@ function renderTableIdentitasSiswa() {
     }).join('');
 }
 
-    updateStatistikIdentitasSiswa();
-
-    const q = (document.getElementById('isb-search')?.value || '').toLowerCase().trim();
-    const filterStatus = (document.getElementById('isb-filter-sumber')?.value || '').trim();
-
-    const res = (Array.isArray(globalDataIdentitas) ? globalDataIdentitas : []).filter(item => {
-        const nama = String(item.Nama_Peserta_Didik || '').toLowerCase();
-        const nisn = String(item.NISN || '').toLowerCase();
-        const asal = String(item.Sekolah_Asal || '').toLowerCase();
-        const cocokTeks = !q || nama.includes(q) || nisn.includes(q) || asal.includes(q);
-
-        const statusItem = item.Status_Sinkron === 'Sudah' ? 'Sudah' : 'Belum';
-        const cocokStatus = !filterStatus || statusItem === filterStatus;
-
-        return cocokTeks && cocokStatus;
-    });
-
-    const tb = document.getElementById('tbody-identitas-siswa');
-    if (!tb) return;
-
-    if (!res.length) {
 const _isbFields = [
     'ID_Pendaftar', 'Nama_Peserta_Didik', 'Jenis_Kelamin', 'Agama',
     'NIK_Siswa', 'No_KK', 'NIS', 'NISN', 'Tempat_Lahir', 'Tanggal_Lahir',
@@ -21342,10 +21321,6 @@ function openModalIdentitas(data = null) {
 
     document.getElementById('modal-identitas-siswa').classList.remove('hidden');
 }
-    });
-
-    modal.classList.remove('hidden');
-}
 
 function closeModalIdentitas() {
     const modal = document.getElementById('modal-identitas-siswa');
@@ -21355,7 +21330,7 @@ function closeModalIdentitas() {
 function submitIdentitasManual(e) {
     e.preventDefault();
     const payload = {};
-    FIELDS_MODAL_IDENTITAS.forEach(key => {
+    _isbFields.forEach(key => {
         const el = document.getElementById('isb-' + key);
         if (el) payload[key] = el.value.trim();
     });
