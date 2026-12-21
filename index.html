@@ -1779,27 +1779,23 @@ body.print-mode-laporan .lap-nama-ttd {
      ============================================================ -->
 <div id="view-identitas-siswa" class="app-view-section flex-1 overflow-y-auto p-4 lg:p-8 bg-gradient-to-br from-cyan-50/90 via-sky-50/60 to-slate-50 hidden">
     <!-- Header -->
-    <div class="flex flex-col xl:flex-row justify-between items-start xl:items-center mb-6 gap-4">
+    <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 gap-4">
         <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100/80 border border-cyan-200/70 text-cyan-800 text-[11px] font-bold uppercase tracking-wider mb-2 shadow-sm">
                 <i class="fas fa-id-card text-cyan-600"></i>
                 PMBM / Murid Baru
             </div>
             <h2 class="text-2xl lg:text-3xl font-black text-slate-800 tracking-tight">Form Identitas Murid Baru</h2>
-            <p class="text-slate-500 text-sm mt-0.5">Kelola biodata murid baru (input manual &amp; formulir online tanpa login).</p>
+            <p class="text-slate-500 text-sm mt-0.5">Kelola biodata murid baru melalui formulir online tanpa login.</p>
         </div>
 
-        <div class="flex flex-wrap gap-2.5 w-full xl:w-auto">
-            <button type="button" onclick="openModalIdentitas()"
-                    class="bg-gradient-to-r from-cyan-600 to-sky-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:from-cyan-700 hover:to-sky-700 shadow-md shadow-cyan-600/20 transition-all">
-                <i class="fas fa-plus mr-1.5"></i> Tambah Manual
-            </button>
+        <div class="flex flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
             <button type="button" onclick="sinkronSemuaIdentitas()"
-                    class="bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all">
+                    class="flex-1 md:flex-none whitespace-nowrap bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all">
                 <i class="fas fa-sync-alt mr-1.5"></i> Sinkronkan Semua
             </button>
             <button type="button" onclick="exportExcelIdentitasSiswa()"
-                    class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all">
+                    class="flex-1 md:flex-none whitespace-nowrap bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all">
                 <i class="fas fa-file-excel mr-1.5"></i> Export Excel
             </button>
         </div>
@@ -1809,7 +1805,7 @@ body.print-mode-laporan .lap-nama-ttd {
     <div class="bg-white/95 backdrop-blur-sm rounded-2xl border border-cyan-100/90 shadow-sm p-5 mb-6">
         <p class="text-[11px] font-extrabold uppercase tracking-wider text-cyan-700">Tautan Formulir Online Siswa Baru</p>
         <h3 class="text-lg font-black text-slate-800 mt-0.5">Formulir Identitas Peserta Didik (Tanpa Login)</h3>
-        <p class="text-xs text-slate-500 mt-1">Bagikan tautan ini kepada orang tua/calon siswa untuk mengisi biodata secara mandiri.</p>
+        <p class="text-xs text-slate-500 mt-1">Bagikan tautan ini kepada orang tua/calon siswa atau klik <strong>Buka Form</strong> untuk membantu menginputkan data.</p>
         <div class="mt-3 p-3 rounded-2xl bg-cyan-50/70 border border-cyan-100 flex flex-col lg:flex-row items-stretch lg:items-center gap-2.5">
             <input type="text" id="isb-public-url" readonly
                    class="flex-1 bg-white border border-cyan-200/80 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium text-slate-700 outline-none">
@@ -1838,16 +1834,16 @@ body.print-mode-laporan .lap-nama-ttd {
                 <div class="w-9 h-9 rounded-xl bg-cyan-50 text-cyan-600 flex items-center justify-center"><i class="fas fa-users"></i></div>
             </div>
             <h3 id="isb-stat-total" class="text-2xl font-black text-slate-800">0</h3>
-            <p class="text-xs text-slate-400 mt-1">Gabungan input manual &amp; online</p>
+            <p class="text-xs text-slate-400 mt-1">Total pendaftar dari formulir online</p>
         </div>
 
-        <div class="bg-white/95 rounded-2xl border border-blue-200/60 border-t-4 border-t-blue-500 shadow-sm p-5">
+        <div class="bg-white/95 rounded-2xl border border-amber-200/60 border-t-4 border-t-amber-500 shadow-sm p-5">
             <div class="flex justify-between items-start mb-2">
-                <span class="text-xs font-extrabold uppercase tracking-wider text-blue-700/80">Masuk via Form Online</span>
-                <div class="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center"><i class="fas fa-globe"></i></div>
+                <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700/80">Menunggu Sinkron</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fas fa-clock"></i></div>
             </div>
-            <h3 id="isb-stat-online" class="text-2xl font-black text-blue-700">0</h3>
-            <p class="text-xs text-slate-400 mt-1">Terkirim melalui link publik</p>
+            <h3 id="isb-stat-belum" class="text-2xl font-black text-amber-600">0</h3>
+            <p class="text-xs text-slate-400 mt-1">Belum masuk ke Data Siswa</p>
         </div>
 
         <div class="bg-white/95 rounded-2xl border border-emerald-200/60 border-t-4 border-t-emerald-500 shadow-sm p-5">
@@ -1880,9 +1876,9 @@ body.print-mode-laporan .lap-nama-ttd {
             </div>
             <select id="isb-filter-sumber" onchange="renderTableIdentitasSiswa()"
                     class="px-3.5 py-2.5 border border-cyan-200/80 rounded-xl outline-none text-sm font-semibold text-slate-700 bg-white focus:ring-2 focus:ring-cyan-500/40">
-                <option value="">Semua Sumber</option>
-                <option value="Online">Form Online</option>
-                <option value="Manual">Input Manual</option>
+                <option value="">Semua Status</option>
+                <option value="Belum">Belum Sinkron</option>
+                <option value="Sudah">Sudah Sinkron</option>
             </select>
         </div>
 
@@ -4040,16 +4036,16 @@ body.print-mode-laporan .lap-nama-ttd {
 
 
 <!-- ============================================================
-     3. MODAL TAMBAH / EDIT BIODATA LENGKAP (POIN 1–16 PDF)
+     3. MODAL EDIT BIODATA LENGKAP (100% SAMA DENGAN FORM ONLINE)
      Tempelkan sejajar dengan modal-modal lainnya di index.html
      ============================================================ -->
 <div id="modal-identitas-siswa" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-cyan-950/50 backdrop-blur-sm">
-    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-3xl max-h-[90vh] flex flex-col overflow-hidden border border-cyan-100">
+    <div class="bg-white rounded-3xl shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden border border-cyan-100">
         <!-- Header Modal -->
         <div class="px-6 py-4 bg-gradient-to-r from-cyan-700 to-sky-700 text-white flex justify-between items-center shrink-0">
             <div>
-                <h3 id="modal-isb-title" class="font-black text-lg">Tambah Identitas Siswa Baru</h3>
-                <p class="text-xs text-cyan-100">Isi formulir biodata lengkap sesuai dokumen Identitas Peserta Didik.</p>
+                <h3 id="modal-isb-title" class="font-black text-lg">Edit Identitas Murid Baru</h3>
+                <p class="text-xs text-cyan-100">Seluruh kolom disamakan dengan Formulir Online PMBM.</p>
             </div>
             <button type="button" onclick="closeModalIdentitas()" class="w-9 h-9 rounded-full bg-white/15 hover:bg-white/25 flex items-center justify-center transition-colors">
                 <i class="fas fa-times"></i>
@@ -4057,111 +4053,299 @@ body.print-mode-laporan .lap-nama-ttd {
         </div>
 
         <!-- Isi Form -->
-        <form id="form-identitas-siswa" onsubmit="submitIdentitasManual(event)" class="p-6 overflow-y-auto flex-1 space-y-5">
+        <form id="form-identitas-siswa" onsubmit="submitIdentitasManual(event)" class="p-6 overflow-y-auto flex-1 space-y-6">
             <input type="hidden" id="isb-ID_Pendaftar">
 
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div class="md:col-span-2">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">1. Nama Peserta Didik <span class="text-red-500">*</span></label>
-                    <input type="text" id="isb-Nama_Peserta_Didik" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">2. NIS (Opsional)</label>
-                    <input type="text" id="isb-NIS" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">3. NISN (Opsional)</label>
-                    <input type="text" id="isb-NISN" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">4a. Tempat Lahir</label>
-                    <input type="text" id="isb-Tempat_Lahir" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">4b. Tanggal Lahir <span class="text-red-500">*</span></label>
-                    <input type="date" id="isb-Tanggal_Lahir" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">5. Jenis Kelamin</label>
-                    <select id="isb-Jenis_Kelamin" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none bg-white">
-                        <option value="Laki-laki">Laki-laki</option>
-                        <option value="Perempuan">Perempuan</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">6. Agama</label>
-                    <input type="text" id="isb-Agama" value="Islam" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">7. Status dalam Keluarga</label>
-                    <input type="text" id="isb-Status_Dalam_Keluarga" value="Anak Kandung" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">8. Anak ke</label>
-                    <input type="number" min="1" id="isb-Anak_Ke" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div class="md:col-span-2">
-                    <label class="block text-xs font-bold text-slate-600 mb-1">9. Alamat Peserta Didik</label>
-                    <input type="text" id="isb-Alamat_Peserta_Didik" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">10. No. Telepon Rumah / HP</label>
-                    <input type="text" id="isb-No_Telp_HP" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">11. Sekolah Asal (TK/RA/PAUD)</label>
-                    <input type="text" id="isb-Sekolah_Asal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">12a. Diterima di Kelas</label>
-                    <input type="text" id="isb-Diterima_Di_Kelas" value="I" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                </div>
-                <div>
-                    <label class="block text-xs font-bold text-slate-600 mb-1">12b. Diterima Pada Tanggal</label>
-                    <input type="date" id="isb-Diterima_Pada_Tanggal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+            <!-- BAGIAN 1: DATA PESERTA DIDIK -->
+            <div>
+                <h4 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
+                    1. Identitas Peserta Didik
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Lengkap Peserta Didik <span class="text-red-500">*</span></label>
+                        <input type="text" id="isb-Nama_Peserta_Didik" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Jenis Kelamin <span class="text-red-500">*</span></label>
+                        <select id="isb-Jenis_Kelamin" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none bg-white">
+                            <option value="Laki-laki">Laki-laki</option>
+                            <option value="Perempuan">Perempuan</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Agama</label>
+                        <input type="text" id="isb-Agama" value="Islam" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NIK Siswa (16 Digit)</label>
+                        <input type="text" maxlength="16" id="isb-NIK_Siswa" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">No. Kartu Keluarga (KK)</label>
+                        <input type="text" maxlength="16" id="isb-No_KK" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NIS (Internal/Opsional)</label>
+                        <input type="text" id="isb-NIS" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NISN (Opsional)</label>
+                        <input type="text" id="isb-NISN" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tempat Lahir</label>
+                        <input type="text" id="isb-Tempat_Lahir" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir <span class="text-red-500">*</span></label>
+                        <input type="date" id="isb-Tanggal_Lahir" required class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status dalam Keluarga</label>
+                        <select id="isb-Status_Dalam_Keluarga" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="Anak Kandung">Anak Kandung</option>
+                            <option value="Anak Tiri">Anak Tiri</option>
+                            <option value="Anak Angkat">Anak Angkat</option>
+                        </select>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Anak ke-</label>
+                            <input type="number" min="1" id="isb-Anak_Ke" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-600 mb-1">Jml Saudara</label>
+                            <input type="number" min="0" id="isb-Jumlah_Saudara" class="w-full border border-slate-200 rounded-xl px-3 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Dibiayai Sekolah Oleh</label>
+                        <select id="isb-Dibiayai_Oleh" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="Orang Tua">Orang Tua</option>
+                            <option value="Wali/Orang Tua Asuh">Wali/Orang Tua Asuh</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status Tempat Tinggal Anak</label>
+                        <input type="text" id="isb-Status_Tempat_Tinggal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Hobi</label>
+                        <input type="text" id="isb-Hobi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Cita-Cita</label>
+                        <input type="text" id="isb-Cita_Cita" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100">
-                <h4 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3">Data Orang Tua (Poin 13–15)</h4>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">13a. Nama Ayah</label>
-                        <input type="text" id="isb-Nama_Ayah" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">13b. Nama Ibu</label>
-                        <input type="text" id="isb-Nama_Ibu" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
+            <!-- BAGIAN 2: ALAMAT, ASAL SEKOLAH & PENERIMAAN -->
+            <div class="pt-4 border-t border-slate-100">
+                <h4 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
+                    2. Alamat, Sekolah Asal &amp; Penerimaan
+                </h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">14. Alamat Orang Tua</label>
-                        <input type="text" id="isb-Alamat_Orang_Tua" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Lengkap Peserta Didik</label>
+                        <input type="text" id="isb-Alamat_Peserta_Didik" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">15a. Pekerjaan Ayah</label>
-                        <input type="text" id="isb-Pekerjaan_Ayah" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">RT / RW</label>
+                        <input type="text" id="isb-RT_RW" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">15b. Pekerjaan Ibu</label>
-                        <input type="text" id="isb-Pekerjaan_Ibu" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Desa / Kelurahan</label>
+                        <input type="text" id="isb-Desa_Kelurahan" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kecamatan</label>
+                        <input type="text" id="isb-Kecamatan" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kabupaten / Kota</label>
+                        <input type="text" id="isb-Kabupaten_Kota" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Provinsi</label>
+                        <input type="text" id="isb-Provinsi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Kode Pos</label>
+                        <input type="text" id="isb-Kode_Pos" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">No. Telepon Rumah / HP Utama</label>
+                        <input type="text" id="isb-No_Telp_HP" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Sekolah Asal (TK/RA/PAUD)</label>
+                        <input type="text" id="isb-Sekolah_Asal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status Sekolah Asal</label>
+                        <select id="isb-Status_Sekolah_Asal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option value="Negeri">Negeri</option>
+                            <option value="Swasta">Swasta</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Sekolah Asal</label>
+                        <input type="text" id="isb-Alamat_Sekolah_Asal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Jarak ke Madrasah</label>
+                        <input type="text" id="isb-Jarak_Ke_Madrasah" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Transportasi</label>
+                        <input type="text" id="isb-Transportasi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Diterima di Kelas (Internal)</label>
+                        <input type="text" id="isb-Diterima_Di_Kelas" value="I" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Diterima Pada Tanggal (Internal)</label>
+                        <input type="date" id="isb-Diterima_Pada_Tanggal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                 </div>
             </div>
 
-            <div class="pt-3 border-t border-slate-100">
-                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">Data Wali Siswa (Opsional - Poin 16)</h4>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- BAGIAN 3: DATA ORANG TUA -->
+            <div class="pt-4 border-t border-slate-100 space-y-4">
+                <h4 class="text-xs font-black uppercase tracking-wider text-cyan-700 flex items-center gap-2">
+                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
+                    3. Data Orang Tua (Ayah &amp; Ibu)
+                </h4>
+
+                <!-- Ayah -->
+                <div class="p-4 rounded-2xl bg-cyan-50/40 border border-cyan-100 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div class="md:col-span-2 text-[11px] font-black uppercase text-cyan-800">A. Data Ayah</div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">16a. Nama Wali Siswa</label>
-                        <input type="text" id="isb-Nama_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Ayah</label>
+                        <input type="text" id="isb-Nama_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">16b. Pekerjaan Wali</label>
-                        <input type="text" id="isb-Pekerjaan_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NIK Ayah</label>
+                        <input type="text" maxlength="16" id="isb-NIK_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status Ayah</label>
+                        <input type="text" id="isb-Status_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">No. HP Ayah</label>
+                        <input type="text" id="isb-No_HP_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tempat Lahir Ayah</label>
+                        <input type="text" id="isb-Tempat_Lahir_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir Ayah</label>
+                        <input type="date" id="isb-Tanggal_Lahir_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Pendidikan Ayah</label>
+                        <input type="text" id="isb-Pendidikan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Pekerjaan Ayah</label>
+                        <input type="text" id="isb-Pekerjaan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Penghasilan Ayah</label>
+                        <input type="text" id="isb-Penghasilan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status Tempat Tinggal Ayah</label>
+                        <input type="text" id="isb-Status_Tempat_Tinggal_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                </div>
+
+                <!-- Ibu -->
+                <div class="p-4 rounded-2xl bg-sky-50/40 border border-sky-100 grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div class="md:col-span-2 text-[11px] font-black uppercase text-sky-800">B. Data Ibu</div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Ibu</label>
+                        <input type="text" id="isb-Nama_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NIK Ibu</label>
+                        <input type="text" maxlength="16" id="isb-NIK_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status Ibu</label>
+                        <input type="text" id="isb-Status_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">No. HP Ibu</label>
+                        <input type="text" id="isb-No_HP_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tempat Lahir Ibu</label>
+                        <input type="text" id="isb-Tempat_Lahir_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Tanggal Lahir Ibu</label>
+                        <input type="date" id="isb-Tanggal_Lahir_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Pendidikan Ibu</label>
+                        <input type="text" id="isb-Pendidikan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Pekerjaan Ibu</label>
+                        <input type="text" id="isb-Pekerjaan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Penghasilan Ibu</label>
+                        <input type="text" id="isb-Penghasilan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Status Tempat Tinggal Ibu</label>
+                        <input type="text" id="isb-Status_Tempat_Tinggal_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Orang Tua</label>
+                    <input type="text" id="isb-Alamat_Orang_Tua" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+            </div>
+
+            <!-- BAGIAN 4: DATA WALI & BERKAS INTERNAL -->
+            <div class="pt-4 border-t border-slate-100">
+                <h4 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3">4. Data Wali (Opsional) &amp; Catatan Berkas</h4>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Nama Wali Siswa</label>
+                        <input type="text" id="isb-Nama_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">NIK Wali</label>
+                        <input type="text" maxlength="16" id="isb-NIK_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">No. HP Wali</label>
+                        <input type="text" id="isb-No_HP_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Pekerjaan Wali</label>
+                        <input type="text" id="isb-Pekerjaan_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
                     </div>
                     <div class="md:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">16c. Alamat Wali Siswa</label>
-                        <input type="text" id="isb-Alamat_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Alamat Wali Siswa</label>
+                        <input type="text" id="isb-Alamat_Wali" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                    </div>
+                    <div class="md:col-span-2">
+                        <label class="block text-xs font-bold text-slate-600 mb-1">Keterangan Kelengkapan Berkas (Internal Panitia)</label>
+                        <input type="text" id="isb-Keterangan_Berkas" placeholder="Contoh: KK, Akta, Ijazah TK lengkap" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
                     </div>
                 </div>
             </div>
@@ -4169,7 +4353,7 @@ body.print-mode-laporan .lap-nama-ttd {
             <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
                 <button type="button" onclick="closeModalIdentitas()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">Batal</button>
                 <button type="submit" id="btn-save-isb" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white font-bold text-sm shadow-md">
-                    <i class="fas fa-save mr-1.5"></i> Simpan Biodata
+                    <i class="fas fa-save mr-1.5"></i> Simpan Perubahan
                 </button>
             </div>
         </form>
@@ -20977,36 +21161,63 @@ if (!window._timerRefreshIdentitas) {
 }
 
 /**
- * Render tabel & kartu pantauan
+ * Memperbarui 3 kartu pantauan ringkas:
+ * - Total Data Masuk (isb-stat-total)
+ * - Menunggu Sinkron (isb-stat-belum)
+ * - Sudah Sinkron + rincian L / P (isb-stat-sinkron, isb-stat-sinkron-l, isb-stat-sinkron-p)
+ */
+function updateStatistikIdentitasSiswa() {
+    const data = Array.isArray(globalDataIdentitas) ? globalDataIdentitas : [];
+    const total = data.length;
+    const belumSinkron = data.filter(x => x.Status_Sinkron !== 'Sudah').length;
+    const dataSinkron = data.filter(x => x.Status_Sinkron === 'Sudah');
+
+    let countL = 0;
+    let countP = 0;
+    dataSinkron.forEach(x => {
+        const jk = String(x.Jenis_Kelamin || '').trim().toLowerCase();
+        if (jk.includes('laki') || jk === 'l') countL++;
+        else if (jk.includes('perempuan') || jk === 'p') countP++;
+    });
+
+    const elTotal = document.getElementById('isb-stat-total');
+    const elBelum = document.getElementById('isb-stat-belum');
+    const elSinkron = document.getElementById('isb-stat-sinkron');
+    const elSinkronL = document.getElementById('isb-stat-sinkron-l');
+    const elSinkronP = document.getElementById('isb-stat-sinkron-p');
+
+    if (elTotal) elTotal.textContent = total.toLocaleString('id-ID');
+    if (elBelum) elBelum.textContent = belumSinkron.toLocaleString('id-ID');
+    if (elSinkron) elSinkron.textContent = dataSinkron.length.toLocaleString('id-ID');
+    if (elSinkronL) elSinkronL.textContent = countL.toLocaleString('id-ID');
+    if (elSinkronP) elSinkronP.textContent = countP.toLocaleString('id-ID');
+}
+
+/**
+ * Render tabel & kartu pantauan (Utuh dari awal sampai akhir)
  */
 function renderTableIdentitasSiswa() {
     const urlInput = document.getElementById('isb-public-url');
     if (urlInput && !urlInput.value) {
         urlInput.value = getLinkFormIdentitasPublik();
     }
-    const totalEl = document.getElementById('isb-stat-total');
-    const onlineEl = document.getElementById('isb-stat-online');
-    const sinkronEl = document.getElementById('isb-stat-sinkron');
-    const sinkronLEl = document.getElementById('isb-stat-sinkron-l');
-    const sinkronPEl = document.getElementById('isb-stat-sinkron-p');
 
-    const jmlOnline = globalDataIdentitas.filter(x => x.Sumber === 'Online').length;
-    const dataSinkron = globalDataIdentitas.filter(x => x.Status_Sinkron === 'Sudah');
-    const jmlSinkron = dataSinkron.length;
-    const jmlSinkronL = dataSinkron.filter(x => {
-        const jk = String(x.Jenis_Kelamin || '').trim().toLowerCase();
-        return jk.includes('laki') || jk === 'l';
-    }).length;
-    const jmlSinkronP = dataSinkron.filter(x => {
-        const jk = String(x.Jenis_Kelamin || '').trim().toLowerCase();
-        return jk.includes('perempuan') || jk === 'p';
-    }).length;
+    updateStatistikIdentitasSiswa();
 
-    if (totalEl) totalEl.textContent = globalDataIdentitas.length.toLocaleString('id-ID');
-    if (onlineEl) onlineEl.textContent = jmlOnline.toLocaleString('id-ID');
-    if (sinkronEl) sinkronEl.textContent = jmlSinkron.toLocaleString('id-ID');
-    if (sinkronLEl) sinkronLEl.textContent = jmlSinkronL.toLocaleString('id-ID');
-    if (sinkronPEl) sinkronPEl.textContent = jmlSinkronP.toLocaleString('id-ID');
+    const q = (document.getElementById('isb-search')?.value || '').toLowerCase().trim();
+    const filterStatus = (document.getElementById('isb-filter-sumber')?.value || '').trim();
+
+    const res = (Array.isArray(globalDataIdentitas) ? globalDataIdentitas : []).filter(item => {
+        const nama = String(item.Nama_Peserta_Didik || '').toLowerCase();
+        const nisn = String(item.NISN || '').toLowerCase();
+        const asal = String(item.Sekolah_Asal || '').toLowerCase();
+        const cocokTeks = !q || nama.includes(q) || nisn.includes(q) || asal.includes(q);
+
+        const statusItem = item.Status_Sinkron === 'Sudah' ? 'Sudah' : 'Belum';
+        const cocokStatus = !filterStatus || statusItem === filterStatus;
+
+        return cocokTeks && cocokStatus;
+    });
 
     const tb = document.getElementById('tbody-identitas-siswa');
     if (!tb) return;
@@ -21063,13 +21274,45 @@ function renderTableIdentitasSiswa() {
     }).join('');
 }
 
+    updateStatistikIdentitasSiswa();
+
+    const q = (document.getElementById('isb-search')?.value || '').toLowerCase().trim();
+    const filterStatus = (document.getElementById('isb-filter-sumber')?.value || '').trim();
+
+    const res = (Array.isArray(globalDataIdentitas) ? globalDataIdentitas : []).filter(item => {
+        const nama = String(item.Nama_Peserta_Didik || '').toLowerCase();
+        const nisn = String(item.NISN || '').toLowerCase();
+        const asal = String(item.Sekolah_Asal || '').toLowerCase();
+        const cocokTeks = !q || nama.includes(q) || nisn.includes(q) || asal.includes(q);
+
+        const statusItem = item.Status_Sinkron === 'Sudah' ? 'Sudah' : 'Belum';
+        const cocokStatus = !filterStatus || statusItem === filterStatus;
+
+        return cocokTeks && cocokStatus;
+    });
+
+    const tb = document.getElementById('tbody-identitas-siswa');
+    if (!tb) return;
+
+    if (!res.length) {
 const _isbFields = [
-    'ID_Pendaftar', 'Nama_Peserta_Didik', 'NIS', 'NISN', 'Tempat_Lahir',
-    'Tanggal_Lahir', 'Jenis_Kelamin', 'Agama', 'Status_Dalam_Keluarga',
-    'Anak_Ke', 'Alamat_Peserta_Didik', 'No_Telp_HP', 'Sekolah_Asal',
-    'Diterima_Di_Kelas', 'Diterima_Pada_Tanggal', 'Nama_Ayah', 'Nama_Ibu',
-    'Alamat_Orang_Tua', 'Pekerjaan_Ayah', 'Pekerjaan_Ibu', 'Nama_Wali',
-    'Pekerjaan_Wali', 'Alamat_Wali'
+    'ID_Pendaftar', 'Nama_Peserta_Didik', 'Jenis_Kelamin', 'Agama',
+    'NIK_Siswa', 'No_KK', 'NIS', 'NISN', 'Tempat_Lahir', 'Tanggal_Lahir',
+    'Status_Dalam_Keluarga', 'Anak_Ke', 'Jumlah_Saudara', 'Dibiayai_Oleh',
+    'Status_Tempat_Tinggal', 'Hobi', 'Cita_Cita',
+    'Alamat_Peserta_Didik', 'RT_RW', 'Desa_Kelurahan', 'Kecamatan',
+    'Kabupaten_Kota', 'Provinsi', 'Kode_Pos', 'No_Telp_HP',
+    'Sekolah_Asal', 'Status_Sekolah_Asal', 'Alamat_Sekolah_Asal',
+    'Jarak_Ke_Madrasah', 'Transportasi', 'Diterima_Di_Kelas', 'Diterima_Pada_Tanggal',
+    'Nama_Ayah', 'NIK_Ayah', 'Status_Ayah', 'No_HP_Ayah', 'Tempat_Lahir_Ayah',
+    'Tanggal_Lahir_Ayah', 'Pendidikan_Ayah', 'Pekerjaan_Ayah', 'Penghasilan_Ayah',
+    'Status_Tempat_Tinggal_Ayah',
+    'Nama_Ibu', 'NIK_Ibu', 'Status_Ibu', 'No_HP_Ibu', 'Tempat_Lahir_Ibu',
+    'Tanggal_Lahir_Ibu', 'Pendidikan_Ibu', 'Pekerjaan_Ibu', 'Penghasilan_Ibu',
+    'Status_Tempat_Tinggal_Ibu',
+    'Alamat_Orang_Tua',
+    'Nama_Wali', 'NIK_Wali', 'No_HP_Wali', 'Pekerjaan_Wali', 'Alamat_Wali',
+    'Keterangan_Berkas'
 ];
 
 function openModalIdentitas(data = null) {
@@ -21077,14 +21320,15 @@ function openModalIdentitas(data = null) {
     if (form) form.reset();
 
     document.getElementById('modal-isb-title').textContent = data
-        ? 'Edit Identitas Siswa Baru'
+        ? 'Edit Identitas Murid Baru'
         : 'Tambah Identitas Siswa Baru';
 
     _isbFields.forEach(f => {
         const el = document.getElementById('isb-' + f);
         if (!el) return;
-        if (data) {
-            el.value = data[f] || '';
+        const val = data ? String(data[f] ?? '').replace(/^'+/, '') : '';
+        if (val) {
+            el.value = val;
         } else if (f === 'Agama') {
             el.value = 'Islam';
         } else if (f === 'Status_Dalam_Keluarga') {
@@ -21098,51 +21342,47 @@ function openModalIdentitas(data = null) {
 
     document.getElementById('modal-identitas-siswa').classList.remove('hidden');
 }
+    });
+
+    modal.classList.remove('hidden');
+}
 
 function closeModalIdentitas() {
-    document.getElementById('modal-identitas-siswa').classList.add('hidden');
+    const modal = document.getElementById('modal-identitas-siswa');
+    if (modal) modal.classList.add('hidden');
 }
 
 function submitIdentitasManual(e) {
     e.preventDefault();
-    const token = getTokenIdentitas();
     const payload = {};
-    _isbFields.forEach(f => {
-        const el = document.getElementById('isb-' + f);
-        payload[f] = el ? el.value.trim() : '';
+    FIELDS_MODAL_IDENTITAS.forEach(key => {
+        const el = document.getElementById('isb-' + key);
+        if (el) payload[key] = el.value.trim();
     });
 
-    const btn = document.getElementById('btn-save-isb');
-    const htmlLama = btn.innerHTML;
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Menyimpan...';
+    const token = (typeof currentToken !== 'undefined' && currentToken)
+        ? currentToken
+        : localStorage.getItem('sessionToken');
 
-    const isEdit = Boolean(payload.ID_Pendaftar);
+    const btn = document.getElementById('btn-save-isb');
+    if (btn) btn.disabled = true;
 
     google.script.run
         .withSuccessHandler(function () {
-            btn.disabled = false;
-            btn.innerHTML = htmlLama;
+            if (btn) btn.disabled = false;
             closeModalIdentitas();
-            if (typeof Swal !== 'undefined') {
-                Swal.fire({
-                    icon: 'success',
-                    title: isEdit ? 'Berhasil Diperbarui!' : 'Berhasil Ditambahkan!',
-                    html: isEdit
-                        ? `<p class="text-sm text-slate-600">Biodata <strong>${payload.Nama_Peserta_Didik}</strong> telah berhasil diperbarui.</p>`
-                        : `<p class="text-sm text-slate-600">Biodata <strong>${payload.Nama_Peserta_Didik}</strong> telah berhasil disimpan.</p>`,
-                    confirmButtonText: 'OK',
-                    confirmButtonColor: '#0891b2'
-                });
-            } else if (typeof showToast === 'function') {
-                showToast('Berhasil', isEdit ? 'Biodata siswa baru berhasil diperbarui.' : 'Biodata siswa baru berhasil disimpan.', 'success');
+            if (typeof showToast === 'function') {
+                showToast('Berhasil', 'Perubahan biodata siswa berhasil disimpan.', 'success');
             }
-            loadIdentitasSiswaBaru();
+            if (typeof loadIdentitasSiswaBaru === 'function') {
+                loadIdentitasSiswaBaru();
+            }
         })
         .withFailureHandler(function (err) {
-            btn.disabled = false;
-            btn.innerHTML = htmlLama;
-            if (typeof Swal !== 'undefined') Swal.fire('Gagal', err.message || 'Gagal menyimpan data.', 'error');
+            if (btn) btn.disabled = false;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire('Gagal Menyimpan', (err && err.message) ? err.message : 'Terjadi kesalahan.', 'error');
+            }
         })
         .saveIdentitasSiswaBaru(token, payload);
 }
