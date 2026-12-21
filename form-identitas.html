@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Formulir Identitas Siswa Baru - MI Miftahul Ulum Anggana</title>
+    <title>Formulir Penerimaan Murid Baru Madrasah - MI Miftahul Ulum Anggana</title>
     <link rel="icon" type="image/png" href="https://iili.io/BtQtIft.png">
     <link rel="apple-touch-icon" href="https://iili.io/BtQtIft.png">
 
@@ -57,226 +57,790 @@
     </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
-    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <style>
         body { font-family: 'Inter', sans-serif; }
+        /* Styling kotak pilihan (checkbox/radio card) yang nyaman diketuk di HP */
+        .pill-option input:checked + span {
+            background-color: #ecfeff;
+            border-color: #0891b2;
+            color: #0e7490;
+            box-shadow: 0 0 0 1px #0891b2;
+        }
+        .pill-option input:checked + span .pill-check {
+            background-color: #0891b2;
+            border-color: #0891b2;
+            color: #fff;
+        }
     </style>
 </head>
 <body class="min-h-screen bg-gradient-to-br from-cyan-50 via-sky-50 to-slate-100">
-    <div class="max-w-2xl mx-auto px-4 py-6 sm:py-10">
+    <!-- Lebar lebih lega (max-w-3xl) di laptop/tablet, tetap rapi 100% di HP -->
+    <div class="max-w-3xl mx-auto px-3.5 sm:px-6 py-5 sm:py-9">
 
         <!-- Header Elegan Soft Cyan -->
-        <div class="bg-gradient-to-r from-cyan-800 via-cyan-700 to-sky-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl shadow-cyan-900/15 mb-6 text-center relative overflow-hidden">
-            <div class="absolute -top-12 -right-12 w-36 h-36 bg-cyan-300/20 rounded-full blur-2xl"></div>
-            <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-sky-300/20 rounded-full blur-2xl"></div>
-
+        <div class="bg-gradient-to-r from-cyan-800 via-cyan-700 to-sky-700 rounded-3xl p-5 sm:p-7 text-white shadow-xl shadow-cyan-900/15 mb-5 text-center relative overflow-hidden">
+            <div class="absolute -top-12 -right-12 w-36 h-36 bg-cyan-300/20 rounded-full blur-2xl pointer-events-none"></div>
+            <div class="absolute -bottom-12 -left-12 w-36 h-36 bg-sky-300/20 rounded-full blur-2xl pointer-events-none"></div>
             <div class="relative z-10">
                 <div class="w-16 h-16 bg-white rounded-full p-2 mx-auto mb-3 shadow-lg">
                     <img src="https://iili.io/BtQtIft.png" alt="Logo" class="w-full h-full object-contain">
                 </div>
                 <p class="text-[11px] font-bold uppercase tracking-widest text-cyan-200">MI Miftahul Ulum Anggana</p>
-                <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-1">Formulir Identitas Siswa Baru</h1>
-                <p class="text-xs sm:text-sm text-cyan-100 mt-1.5 max-w-md mx-auto">
-                    Silakan lengkapi biodata calon peserta didik dengan benar sesuai dokumen resmi (KK/Akta Lahir).
+                <h1 class="text-xl sm:text-2xl font-black tracking-tight mt-1">Formulir Penerimaan Murid Baru Madrasah</h1>
+                <p class="text-xs sm:text-sm text-cyan-100 mt-1.5 max-w-lg mx-auto">
+                    Lengkapi biodata secara bertahap sesuai dokumen resmi (KK / Akta Lahir).
                 </p>
             </div>
         </div>
 
-        <!-- Card Formulir Mobile-Friendly -->
-        <form id="form-publik-identitas" onsubmit="konfirmasiKirimFormPublik(event)"
-              class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-lg border border-cyan-100 p-5 sm:p-8 space-y-6">
+        <!-- Indikator Langkah (4-Step Progress Bar) -->
+        <div class="bg-white/90 backdrop-blur-sm rounded-2xl border border-cyan-100 shadow-sm p-3 sm:p-4 mb-5">
+            <div class="grid grid-cols-4 gap-2 text-center">
+                <button type="button" onclick="keLangkah(1)" id="step-tab-1" class="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all">
+                    <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-cyan-600 text-white shadow-sm">1</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-cyan-800 leading-tight">Data Siswa</span>
+                </button>
+                <button type="button" onclick="keLangkah(2)" id="step-tab-2" class="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all opacity-60">
+                    <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-slate-200 text-slate-600">2</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 leading-tight">Alamat &amp; Asal</span>
+                </button>
+                <button type="button" onclick="keLangkah(3)" id="step-tab-3" class="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all opacity-60">
+                    <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-slate-200 text-slate-600">3</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 leading-tight">Orang Tua</span>
+                </button>
+                <button type="button" onclick="keLangkah(4)" id="step-tab-4" class="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all opacity-60">
+                    <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-slate-200 text-slate-600">4</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 leading-tight">Wali &amp; Kirim</span>
+                </button>
+            </div>
+            <div class="w-full h-1.5 bg-slate-100 rounded-full mt-3 overflow-hidden">
+                <div id="step-progress-bar" class="h-full bg-gradient-to-r from-cyan-500 to-sky-500 rounded-full transition-all duration-300" style="width: 25%;"></div>
+            </div>
+        </div>
 
-            <!-- Bagian 1: Data Calon Siswa -->
-            <div>
-                <h2 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3 flex items-center gap-2">
-                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
-                    Data Peserta Didik (Poin 1–12)
-                </h2>
+        <!-- Card Formulir Multi-Step -->
+        <form id="form-publik-identitas" onsubmit="konfirmasiKirimFormPublik(event)"
+              class="bg-white/95 backdrop-blur-sm rounded-3xl shadow-lg border border-cyan-100 p-5 sm:p-8">
+
+            <!-- ================= LANGKAH 1: DATA PESERTA DIDIK ================= -->
+            <div id="wizard-step-1" class="wizard-step space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-sm sm:text-base font-black text-cyan-800 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-cyan-500 rounded-full"></span>
+                        Langkah 1: Identitas Peserta Didik
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Isi sesuai Akta Kelahiran dan Kartu Keluarga.</p>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">1. Nama Lengkap Peserta Didik <span class="text-red-500">*</span></label>
-                        <input type="text" id="pub-Nama_Peserta_Didik" required placeholder="Sesuai Akta Lahir / KK"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Lengkap Peserta Didik <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Nama_Peserta_Didik" required placeholder="Contoh: MUHAMMAD FAEYZA"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+
+                    <!-- Jenis Kelamin (Kotak Pilihan Besar) -->
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Jenis Kelamin <span class="text-red-500">*</span></label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="pill-option cursor-pointer">
+                                <input type="radio" name="pub-Jenis_Kelamin" value="Laki-laki" class="sr-only" required>
+                                <span class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-bold text-slate-600 transition-all">
+                                    <span class="pill-check w-4 h-4 rounded border border-slate-300 flex items-center justify-center text-[10px]"><i class="fas fa-check"></i></span>
+                                    <i class="fas fa-mars text-blue-500"></i> Laki-laki
+                                </span>
+                            </label>
+                            <label class="pill-option cursor-pointer">
+                                <input type="radio" name="pub-Jenis_Kelamin" value="Perempuan" class="sr-only" required>
+                                <span class="flex items-center justify-center gap-2.5 px-4 py-3 rounded-xl border border-slate-200 bg-slate-50/70 text-sm font-bold text-slate-600 transition-all">
+                                    <span class="pill-check w-4 h-4 rounded border border-slate-300 flex items-center justify-center text-[10px]"><i class="fas fa-check"></i></span>
+                                    <i class="fas fa-venus text-pink-500"></i> Perempuan
+                                </span>
+                            </label>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">NIK Siswa (16 Digit) <span class="text-red-500">*</span></label>
+                        <input type="text" inputmode="numeric" maxlength="16" id="pub-NIK_Siswa" required placeholder="Sesuai KK"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">2. NIS (Jika ada)</label>
-                        <input type="text" id="pub-NIS" placeholder="Opsional"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nomor Kartu Keluarga (KK) <span class="text-red-500">*</span></label>
+                        <input type="text" inputmode="numeric" maxlength="16" id="pub-No_KK" required placeholder="16 digit No. KK"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">NISN (Jika ada)</label>
+                        <input type="text" inputmode="numeric" id="pub-NISN" placeholder="Opsional"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">3. NISN (Jika ada)</label>
-                        <input type="text" id="pub-NISN" placeholder="Opsional"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">4a. Tempat Lahir <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Tempat Lahir <span class="text-red-500">*</span></label>
                         <input type="text" id="pub-Tempat_Lahir" required placeholder="Contoh: Anggana"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">4b. Tanggal Lahir <span class="text-red-500">*</span></label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Tanggal Lahir <span class="text-red-500">*</span></label>
                         <input type="date" id="pub-Tanggal_Lahir" required
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
+
+                    <!-- Agama (Otomatis Islam) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">5. Jenis Kelamin <span class="text-red-500">*</span></label>
-                        <select id="pub-Jenis_Kelamin" required
-                                class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
-                            <option value="">-- Pilih --</option>
-                            <option value="Laki-laki">Laki-laki</option>
-                            <option value="Perempuan">Perempuan</option>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Agama</label>
+                        <input type="text" id="pub-Agama" value="Islam" readonly
+                               class="w-full bg-cyan-50/70 border border-cyan-200 rounded-xl px-4 py-2.5 text-sm font-bold text-cyan-900 outline-none cursor-not-allowed">
+                    </div>
+
+                    <!-- Status dalam Keluarga (Dropdown) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Status dalam Keluarga</label>
+                        <select id="pub-Status_Dalam_Keluarga"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="Anak Kandung" selected>Anak Kandung</option>
+                            <option value="Anak Tiri">Anak Tiri</option>
+                            <option value="Anak Angkat">Anak Angkat</option>
                         </select>
                     </div>
+
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">6. Agama</label>
-                        <input type="text" id="pub-Agama" value="Islam"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">7. Status dalam Keluarga</label>
-                        <input type="text" id="pub-Status_Dalam_Keluarga" value="Anak Kandung"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">8. Anak ke</label>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Anak ke-</label>
                         <input type="number" min="1" id="pub-Anak_Ke" placeholder="Contoh: 1"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">9. Alamat Lengkap Peserta Didik <span class="text-red-500">*</span></label>
-                        <input type="text" id="pub-Alamat_Peserta_Didik" required placeholder="Jalan, RT/RW, Desa/Kelurahan"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">10. No. Telepon / WA Orang Tua <span class="text-red-500">*</span></label>
-                        <input type="tel" id="pub-No_Telp_HP" required placeholder="08xxxxxxxxxx"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Jumlah Saudara</label>
+                        <input type="number" min="0" id="pub-Jumlah_Saudara" placeholder="Contoh: 2"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
+
+                    <!-- Dibiayai Sekolah Oleh (Dropdown) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">11. Sekolah Asal (TK/RA/PAUD)</label>
-                        <input type="text" id="pub-Sekolah_Asal" placeholder="Kosongkan jika tidak ada"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Dibiayai Sekolah Oleh <span class="text-red-500">*</span></label>
+                        <select id="pub-Dibiayai_Oleh" required
+                                class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="Orang Tua" selected>Orang Tua</option>
+                            <option value="Wali/Orang Tua Asuh">Wali/Orang Tua Asuh</option>
+                        </select>
+                    </div>
+
+                    <!-- Status Tempat Tinggal Anak (Dropdown + Lainnya) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Status Tempat Tinggal Anak <span class="text-red-500">*</span></label>
+                        <select id="pub-Status_Tempat_Tinggal" required onchange="toggleInputLainnyaSelect('pub-Status_Tempat_Tinggal', 'pub-Status_Tempat_Tinggal_Lainnya')"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="Tinggal dengan Orang Tua" selected>Tinggal dengan Orang Tua</option>
+                            <option value="Tinggal dengan Kerabat/Wali">Tinggal dengan Kerabat/Wali</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                        <input type="text" id="pub-Status_Tempat_Tinggal_Lainnya" placeholder="Tuliskan status tempat tinggal lainnya..."
+                               class="hidden mt-2 w-full border border-cyan-200 bg-cyan-50/30 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+
+                    <!-- Hobi Anak (Dropdown + Lainnya) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Hobi Anak</label>
+                        <select id="pub-Hobi" onchange="toggleInputLainnyaSelect('pub-Hobi', 'pub-Hobi_Lainnya')"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Hobi --</option>
+                            <option value="Olahraga">Olahraga</option>
+                            <option value="Kesenian">Kesenian</option>
+                            <option value="Membaca">Membaca</option>
+                            <option value="Menulis">Menulis</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                        <input type="text" id="pub-Hobi_Lainnya" placeholder="Tuliskan hobi lainnya..."
+                               class="hidden mt-2 w-full border border-cyan-200 bg-cyan-50/30 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+
+                    <!-- Cita-Cita Anak (Dropdown + Lainnya) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Cita-Cita Anak</label>
+                        <select id="pub-Cita_Cita" onchange="toggleInputLainnyaSelect('pub-Cita_Cita', 'pub-Cita_Cita_Lainnya')"
+                                class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Cita-Cita --</option>
+                            <option value="PNS">PNS</option>
+                            <option value="TNI/POLRI">TNI/POLRI</option>
+                            <option value="Guru/Dosen">Guru/Dosen</option>
+                            <option value="Seniman">Seniman</option>
+                            <option value="Dokter">Dokter</option>
+                            <option value="Pengusaha">Pengusaha</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
+                        <input type="text" id="pub-Cita_Cita_Lainnya" placeholder="Tuliskan cita-cita lainnya..."
+                               class="hidden mt-2 w-full border border-cyan-200 bg-cyan-50/30 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                 </div>
             </div>
 
-            <!-- Bagian 2: Data Orang Tua -->
-            <div class="pt-4 border-t border-slate-100">
-                <h2 class="text-xs font-black uppercase tracking-wider text-cyan-700 mb-3 flex items-center gap-2">
-                    <span class="w-1.5 h-4 bg-cyan-500 rounded-full"></span>
-                    Data Orang Tua (Poin 13–15)
-                </h2>
+            <!-- ================= LANGKAH 2: ALAMAT & SEKOLAH ASAL ================= -->
+            <div id="wizard-step-2" class="wizard-step hidden space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-sm sm:text-base font-black text-cyan-800 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-cyan-500 rounded-full"></span>
+                        Langkah 2: Alamat, Sekolah Asal &amp; Transportasi
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Lengkapi alamat tempat tinggal dan riwayat pendidikan sebelumnya.</p>
+                </div>
+
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">13a. Nama Ayah <span class="text-red-500">*</span></label>
-                        <input type="text" id="pub-Nama_Ayah" required
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Lengkap (Jalan / Gang / No. Rumah) <span class="text-red-500">*</span></label>
+                        <input type="text" id="pub-Alamat_Peserta_Didik" required placeholder="Contoh: Jl. Samarinda No. 10"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">13b. Nama Ibu <span class="text-red-500">*</span></label>
-                        <input type="text" id="pub-Nama_Ibu" required
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">RT / RW</label>
+                        <input type="text" id="pub-RT_RW" placeholder="Contoh: 003 / 001"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Desa / Kelurahan</label>
+                        <input type="text" id="pub-Desa_Kelurahan" placeholder="Contoh: Anggana"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kecamatan</label>
+                        <input type="text" id="pub-Kecamatan" value="Anggana"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kabupaten / Kota</label>
+                        <input type="text" id="pub-Kabupaten_Kota" value="Kutai Kartanegara"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Provinsi</label>
+                        <input type="text" id="pub-Provinsi" value="Kalimantan Timur"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Kode Pos</label>
+                        <input type="text" inputmode="numeric" maxlength="5" id="pub-Kode_Pos" placeholder="75381"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
                     <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">14. Alamat Orang Tua</label>
-                        <input type="text" id="pub-Alamat_Orang_Tua" placeholder="Kosongkan jika sama dengan alamat siswa"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Asal Sekolah (TK/RA/PAUD)</label>
+                        <input type="text" id="pub-Sekolah_Asal" oninput="toggleDetailAsalSekolah()" placeholder="Kosongkan jika belum sekolah"
+                               class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">15a. Pekerjaan Ayah</label>
-                        <input type="text" id="pub-Pekerjaan_Ayah"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+
+                    <!-- Muncul otomatis jika Asal Sekolah diisi -->
+                    <div id="wrap-detail-asal-sekolah" class="hidden sm:col-span-2 grid grid-cols-1 sm:grid-cols-2 gap-4 p-4 rounded-2xl bg-cyan-50/40 border border-cyan-100">
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Status Sekolah Asal</label>
+                            <select id="pub-Status_Sekolah_Asal" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih Status --</option>
+                                <option value="Negeri">Negeri</option>
+                                <option value="Swasta">Swasta</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Sekolah Asal</label>
+                            <input type="text" id="pub-Alamat_Sekolah_Asal" placeholder="Tuliskan alamat sekolah asal..."
+                                   class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
                     </div>
+
+                    <!-- Jarak ke Madrasah (Dropdown) -->
                     <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">15b. Pekerjaan Ibu</label>
-                        <input type="text" id="pub-Pekerjaan_Ibu"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Jarak Tempat Tinggal ke Madrasah</label>
+                        <select id="pub-Jarak_Ke_Madrasah" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Jarak --</option>
+                            <option value="Kurang dari 5 km">Kurang dari 5 km</option>
+                            <option value="Antara 5 - 10 km">Antara 5 - 10 km</option>
+                            <option value="Antara 11 - 20 km">Antara 11 - 20 km</option>
+                            <option value="Antara 21 - 30 km">Antara 21 - 30 km</option>
+                            <option value="Lebih dari 30 km">Lebih dari 30 km</option>
+                        </select>
+                    </div>
+
+                    <!-- Transportasi (Dropdown) -->
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Alat Transportasi ke Madrasah</label>
+                        <select id="pub-Transportasi" class="w-full bg-white border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Transportasi --</option>
+                            <option value="Jalan Kaki">Jalan Kaki</option>
+                            <option value="Sepeda">Sepeda</option>
+                            <option value="Antar Jemput">Antar Jemput</option>
+                        </select>
                     </div>
                 </div>
             </div>
 
-            <!-- Bagian 3: Data Wali (Opsional) -->
-            <div class="pt-4 border-t border-slate-100">
-                <h2 class="text-xs font-black uppercase tracking-wider text-slate-500 mb-3 flex items-center gap-2">
-                    <span class="w-1.5 h-4 bg-slate-300 rounded-full"></span>
-                    Data Wali Siswa (Opsional - Poin 16)
-                </h2>
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">16a. Nama Wali Siswa</label>
-                        <input type="text" id="pub-Nama_Wali"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+            <!-- ================= LANGKAH 3: DATA ORANG TUA ================= -->
+            <div id="wizard-step-3" class="wizard-step hidden space-y-6">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-sm sm:text-base font-black text-cyan-800 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-cyan-500 rounded-full"></span>
+                        Langkah 3: Data Orang Tua (Ayah &amp; Ibu)
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Isi sesuai Kartu Keluarga.</p>
+                </div>
+
+                <!-- Data Ayah -->
+                <div class="bg-cyan-50/40 rounded-2xl border border-cyan-100 p-4 space-y-4">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-cyan-800">A. Data Ayah Kandung</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ayah <span class="text-red-500">*</span></label>
+                            <input type="text" id="pub-Nama_Ayah" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIK Ayah</label>
+                            <input type="text" inputmode="numeric" maxlength="16" id="pub-NIK_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">No. HP Ayah</label>
+                            <input type="tel" id="pub-No_HP_Ayah" placeholder="08xxxxxxxxxx" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Status Ayah</label>
+                            <select id="pub-Status_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="Masih Hidup" selected>Masih Hidup</option>
+                                <option value="Meninggal">Meninggal</option>
+                                <option value="Tidak Diketahui">Tidak Diketahui</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Lahir Ayah</label>
+                            <input type="text" id="pub-Tempat_Lahir_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir Ayah</label>
+                            <input type="date" id="pub-Tanggal_Lahir_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pendidikan Terakhir Ayah</label>
+                            <select id="pub-Pendidikan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option>Tidak Sekolah</option><option>SD / MI</option><option>SMP / MTs</option>
+                                <option>SMA / MA / SMK</option><option>D1 / D2 / D3</option><option>S1 / D4</option><option>S2</option><option>S3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pekerjaan Ayah</label>
+                            <input type="text" id="pub-Pekerjaan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Penghasilan Ayah / Bulan</label>
+                            <select id="pub-Penghasilan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option>Kurang dari Rp 500.000</option><option>Rp 500.000 - Rp 1.000.000</option>
+                                <option>Rp 1.000.000 - Rp 2.000.000</option><option>Rp 2.000.000 - Rp 3.000.000</option>
+                                <option>Rp 3.000.000 - Rp 5.000.000</option><option>Lebih dari Rp 5.000.000</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Status Tempat Tinggal Ayah</label>
+                            <select id="pub-Status_Tempat_Tinggal_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option value="Milik Sendiri">Milik Sendiri</option>
+                                <option value="Rumah Orang Tua">Rumah Orang Tua</option>
+                                <option value="Rumah Kerabat">Rumah Kerabat</option>
+                                <option value="Rumah Dinas">Rumah Dinas</option>
+                                <option value="Sewa/Kontrak">Sewa/Kontrak</option>
+                            </select>
+                        </div>
                     </div>
-                    <div>
-                        <label class="block text-xs font-bold text-slate-600 mb-1">16b. Pekerjaan Wali</label>
-                        <input type="text" id="pub-Pekerjaan_Wali"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                </div>
+
+                <!-- Data Ibu -->
+                <div class="bg-sky-50/40 rounded-2xl border border-sky-100 p-4 space-y-4">
+                    <h3 class="text-xs font-black uppercase tracking-wider text-sky-800">B. Data Ibu Kandung</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Nama Ibu <span class="text-red-500">*</span></label>
+                            <input type="text" id="pub-Nama_Ibu" required class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">NIK Ibu</label>
+                            <input type="text" inputmode="numeric" maxlength="16" id="pub-NIK_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">No. HP Ibu</label>
+                            <input type="tel" id="pub-No_HP_Ibu" placeholder="08xxxxxxxxxx" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Status Ibu</label>
+                            <select id="pub-Status_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="Masih Hidup" selected>Masih Hidup</option>
+                                <option value="Meninggal">Meninggal</option>
+                                <option value="Tidak Diketahui">Tidak Diketahui</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tempat Lahir Ibu</label>
+                            <input type="text" id="pub-Tempat_Lahir_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Tanggal Lahir Ibu</label>
+                            <input type="date" id="pub-Tanggal_Lahir_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pendidikan Terakhir Ibu</label>
+                            <select id="pub-Pendidikan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option>Tidak Sekolah</option><option>SD / MI</option><option>SMP / MTs</option>
+                                <option>SMA / MA / SMK</option><option>D1 / D2 / D3</option><option>S1 / D4</option><option>S2</option><option>S3</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Pekerjaan Ibu</label>
+                            <input type="text" id="pub-Pekerjaan_Ibu" placeholder="Ibu Rumah Tangga / lainnya" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Penghasilan Ibu / Bulan</label>
+                            <select id="pub-Penghasilan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option>Tidak Berpenghasilan</option>
+                                <option>Kurang dari Rp 500.000</option><option>Rp 500.000 - Rp 1.000.000</option>
+                                <option>Rp 1.000.000 - Rp 2.000.000</option><option>Rp 2.000.000 - Rp 3.000.000</option>
+                                <option>Rp 3.000.000 - Rp 5.000.000</option><option>Lebih dari Rp 5.000.000</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-xs font-bold text-slate-700 mb-1">Status Tempat Tinggal Ibu</label>
+                            <select id="pub-Status_Tempat_Tinggal_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                                <option value="">-- Pilih --</option>
+                                <option value="Milik Sendiri">Milik Sendiri</option>
+                                <option value="Rumah Orang Tua">Rumah Orang Tua</option>
+                                <option value="Rumah Kerabat">Rumah Kerabat</option>
+                                <option value="Rumah Dinas">Rumah Dinas</option>
+                                <option value="Sewa/Kontrak">Sewa/Kontrak</option>
+                            </select>
+                        </div>
                     </div>
-                    <div class="sm:col-span-2">
-                        <label class="block text-xs font-bold text-slate-600 mb-1">16c. Alamat Wali Siswa</label>
-                        <input type="text" id="pub-Alamat_Wali"
-                               class="w-full border border-slate-200 rounded-xl px-3.5 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
-                    </div>
+                </div>
+
+                <!-- Alamat Orang Tua -->
+                <div>
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-cyan-700 cursor-pointer mb-2">
+                        <input type="checkbox" id="chk-alamat-sama" onchange="toggleAlamatOrtuSama()" class="w-4 h-4 rounded text-cyan-600 focus:ring-cyan-500" checked>
+                        Alamat orang tua sama dengan alamat siswa
+                    </label>
+                    <input type="text" id="pub-Alamat_Orang_Tua" placeholder="Isi jika berbeda dengan alamat siswa"
+                           class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none hidden">
                 </div>
             </div>
 
-            <!-- Tombol Kirim -->
-            <div class="pt-2">
+            <!-- ================= LANGKAH 4: DATA WALI & KONFIRMASI ================= -->
+            <div id="wizard-step-4" class="wizard-step hidden space-y-5">
+                <div class="border-b border-slate-100 pb-3">
+                    <h2 class="text-sm sm:text-base font-black text-cyan-800 flex items-center gap-2">
+                        <span class="w-2 h-5 bg-cyan-500 rounded-full"></span>
+                        Langkah 4: Data Wali (Opsional) &amp; Kirim Formulir
+                    </h2>
+                    <p class="text-xs text-slate-500 mt-0.5">Lewati jika siswa tinggal bersama orang tua kandung.</p>
+                </div>
+
+                <label class="flex items-center gap-3 p-4 rounded-2xl bg-cyan-50/70 border border-cyan-100 cursor-pointer">
+                    <input type="checkbox" id="chk-tanpa-wali" onchange="toggleFormWali()" class="w-5 h-5 rounded text-cyan-600 focus:ring-cyan-500" checked>
+                    <span class="text-xs sm:text-sm font-bold text-cyan-900">Siswa tinggal bersama orang tua (lewati data wali)</span>
+                </label>
+
+                <div id="wrap-form-wali" class="hidden grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Nama Wali Siswa</label>
+                        <input type="text" id="pub-Nama_Wali" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">NIK Wali</label>
+                        <input type="text" inputmode="numeric" maxlength="16" id="pub-NIK_Wali" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">No. HP Wali</label>
+                        <input type="tel" id="pub-No_HP_Wali" placeholder="08xxxxxxxxxx" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Pekerjaan Wali</label>
+                        <input type="text" id="pub-Pekerjaan_Wali" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                    <div class="sm:col-span-2">
+                        <label class="block text-xs font-bold text-slate-700 mb-1.5">Alamat Wali Siswa</label>
+                        <input type="text" id="pub-Alamat_Wali" class="w-full border border-slate-200 rounded-xl px-4 py-2.5 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                    </div>
+                </div>
+
+                <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-800 leading-relaxed">
+                    <i class="fas fa-info-circle mr-1.5"></i>
+                    Setelah menekan tombol <strong>Kirim Formulir</strong>, Anda akan melihat ringkasan data untuk diperiksa ulang sebelum tersimpan secara resmi.
+                </div>
+            </div>
+
+            <!-- ================= TOMBOL NAVIGASI WIZARD ================= -->
+            <div class="flex items-center justify-between gap-3 pt-6 mt-6 border-t border-slate-100">
+                <button type="button" id="btn-prev-step" onclick="langkahSebelumnya()"
+                        class="hidden px-5 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm transition-all">
+                    <i class="fas fa-arrow-left mr-1.5"></i> Sebelumnya
+                </button>
+                <div class="flex-1"></div>
+                <button type="button" id="btn-next-step" onclick="langkahSelanjutnya()"
+                        class="px-6 py-3 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white font-bold text-sm shadow-md shadow-cyan-600/20 transition-all">
+                    Selanjutnya <i class="fas fa-arrow-right ml-1.5"></i>
+                </button>
                 <button type="submit" id="btn-pub-kirim"
-                        class="w-full py-3.5 px-6 rounded-2xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white font-black text-sm shadow-lg shadow-cyan-600/25 transition-all active:scale-95">
-                    <i class="fas fa-paper-plane mr-2"></i> Kirim Formulir Identitas
+                        class="hidden px-6 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-700 hover:to-teal-700 text-white font-black text-sm shadow-lg shadow-emerald-600/25 transition-all active:scale-95">
+                    <i class="fas fa-paper-plane mr-2"></i> Kirim Formulir
                 </button>
             </div>
         </form>
 
         <p class="text-center text-[11px] text-slate-400 mt-6 font-medium">
-            &copy; MI Miftahul Ulum Anggana &bull; Formulir Resmi Peserta Didik Baru
+            &copy; MI Miftahul Ulum Anggana &bull; Formulir Resmi Penerimaan Murid Baru Madrasah (PMBM)
         </p>
     </div>
 
     <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+
+        function keLangkah(step) {
+            if (step < 1 || step > totalSteps) return;
+            currentStep = step;
+
+            for (let i = 1; i <= totalSteps; i++) {
+                const panel = document.getElementById('wizard-step-' + i);
+                const tab = document.getElementById('step-tab-' + i);
+                const num = tab?.querySelector('.step-num');
+                if (panel) panel.classList.toggle('hidden', i !== step);
+                if (tab && num) {
+                    if (i === step) {
+                        tab.classList.remove('opacity-60');
+                        num.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-cyan-600 text-white shadow-sm';
+                    } else if (i < step) {
+                        tab.classList.remove('opacity-60');
+                        num.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-emerald-500 text-white';
+                    } else {
+                        tab.classList.add('opacity-60');
+                        num.className = 'step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-slate-200 text-slate-600';
+                    }
+                }
+            }
+
+            const bar = document.getElementById('step-progress-bar');
+            if (bar) bar.style.width = ((step / totalSteps) * 100) + '%';
+
+            document.getElementById('btn-prev-step').classList.toggle('hidden', step === 1);
+            document.getElementById('btn-next-step').classList.toggle('hidden', step === totalSteps);
+            document.getElementById('btn-pub-kirim').classList.toggle('hidden', step !== totalSteps);
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function validasiLangkah(step) {
+            const panel = document.getElementById('wizard-step-' + step);
+            if (!panel) return true;
+            const inputs = panel.querySelectorAll('input[required], select[required]');
+            for (const el of inputs) {
+                if (el.type === 'radio') {
+                    const checked = panel.querySelector(`input[name="${el.name}"]:checked`);
+                    if (!checked) {
+                        Swal.fire('Lengkapi Data', 'Silakan pilih salah satu opsi Jenis Kelamin terlebih dahulu.', 'warning');
+                        return false;
+                    }
+                } else if (!String(el.value || '').trim()) {
+                    el.focus();
+                    Swal.fire('Lengkapi Data', 'Mohon isi semua kolom wajib yang bertanda bintang (*).', 'warning');
+                    return false;
+                }
+            }
+            return true;
+        }
+
+        function langkahSelanjutnya() {
+            if (!validasiLangkah(currentStep)) return;
+            keLangkah(currentStep + 1);
+        }
+
+        function langkahSebelumnya() {
+            keLangkah(currentStep - 1);
+        }
+
+        function toggleAlamatOrtuSama() {
+            const sama = document.getElementById('chk-alamat-sama').checked;
+            document.getElementById('pub-Alamat_Orang_Tua').classList.toggle('hidden', sama);
+        }
+
+        function toggleFormWali() {
+            const tanpaWali = document.getElementById('chk-tanpa-wali').checked;
+            document.getElementById('wrap-form-wali').classList.toggle('hidden', tanpaWali);
+        }
+
+        function toggleDetailAsalSekolah() {
+            const val = (document.getElementById('pub-Sekolah_Asal')?.value || '').trim();
+            const wrap = document.getElementById('wrap-detail-asal-sekolah');
+            if (!wrap) return;
+            wrap.classList.toggle('hidden', !val);
+            if (!val) {
+                const st = document.getElementById('pub-Status_Sekolah_Asal');
+                const al = document.getElementById('pub-Alamat_Sekolah_Asal');
+                if (st) st.value = '';
+                if (al) al.value = '';
+            }
+        }
+
+        function toggleInputLainnyaSelect(selectId, inputId) {
+            const val = document.getElementById(selectId)?.value || '';
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.classList.toggle('hidden', val !== 'Lainnya');
+            if (val === 'Lainnya') input.focus();
+        }
+
+        function toggleInputLainnyaRadio(radioName, inputId) {
+            const val = getRadioVal(radioName);
+            const input = document.getElementById(inputId);
+            if (!input) return;
+            input.classList.toggle('hidden', val !== 'Lainnya');
+            if (val === 'Lainnya') input.focus();
+        }
+
+        function getRadioVal(name, def = '') {
+            return document.querySelector(`input[name="${name}"]:checked`)?.value || def;
+        }
+
+        function formatTanggalIndo(tglStr) {
+            if (!tglStr) return '-';
+            const d = new Date(tglStr + 'T00:00:00');
+            if (isNaN(d.getTime())) return tglStr;
+            const bulan = [
+                'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+                'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+            ];
+            return `${d.getDate()} ${bulan[d.getMonth()]} ${d.getFullYear()}`;
+        }
+
         function konfirmasiKirimFormPublik(e) {
             e.preventDefault();
+            if (!validasiLangkah(1) || !validasiLangkah(2) || !validasiLangkah(3)) return;
 
             const getVal = id => (document.getElementById('pub-' + id)?.value || '').trim();
+            const alamatSiswa = getVal('Alamat_Peserta_Didik');
+            const alamatSama = document.getElementById('chk-alamat-sama').checked;
+            const tanpaWali = document.getElementById('chk-tanpa-wali').checked;
+
+            const statusTinggalPilih = getVal('Status_Tempat_Tinggal') || 'Tinggal dengan Orang Tua';
+            const statusTinggalFinal = statusTinggalPilih === 'Lainnya' ? (getVal('Status_Tempat_Tinggal_Lainnya') || 'Lainnya') : statusTinggalPilih;
+
+            const hobiPilih = getVal('Hobi');
+            const hobiFinal = hobiPilih === 'Lainnya' ? (getVal('Hobi_Lainnya') || 'Lainnya') : hobiPilih;
+
+            const citaPilih = getVal('Cita_Cita');
+            const citaFinal = citaPilih === 'Lainnya' ? (getVal('Cita_Cita_Lainnya') || 'Lainnya') : citaPilih;
+
+            const noHpUtama = getVal('No_HP_Ayah') || getVal('No_HP_Ibu') || getVal('No_HP_Wali');
+
             const payload = {
                 Sumber: 'Online',
                 Nama_Peserta_Didik: getVal('Nama_Peserta_Didik'),
-                NIS: getVal('NIS'),
+                NIS: '',
                 NISN: getVal('NISN'),
+                NIK_Siswa: getVal('NIK_Siswa'),
+                No_KK: getVal('No_KK'),
                 Tempat_Lahir: getVal('Tempat_Lahir'),
                 Tanggal_Lahir: getVal('Tanggal_Lahir'),
-                Jenis_Kelamin: getVal('Jenis_Kelamin'),
-                Agama: getVal('Agama') || 'Islam',
+                Jenis_Kelamin: getRadioVal('pub-Jenis_Kelamin'),
+                Agama: 'Islam',
                 Status_Dalam_Keluarga: getVal('Status_Dalam_Keluarga') || 'Anak Kandung',
                 Anak_Ke: getVal('Anak_Ke'),
-                Alamat_Peserta_Didik: getVal('Alamat_Peserta_Didik'),
-                No_Telp_HP: getVal('No_Telp_HP'),
+                Jumlah_Saudara: getVal('Jumlah_Saudara'),
+                Dibiayai_Oleh: getVal('Dibiayai_Oleh') || 'Orang Tua',
+                Status_Tempat_Tinggal: statusTinggalFinal,
+                Hobi: hobiFinal,
+                Cita_Cita: citaFinal,
+                Alamat_Peserta_Didik: alamatSiswa,
+                RT_RW: getVal('RT_RW'),
+                Desa_Kelurahan: getVal('Desa_Kelurahan'),
+                Kecamatan: getVal('Kecamatan'),
+                Kabupaten_Kota: getVal('Kabupaten_Kota'),
+                Provinsi: getVal('Provinsi'),
+                Kode_Pos: getVal('Kode_Pos'),
+                No_Telp_HP: noHpUtama,
                 Sekolah_Asal: getVal('Sekolah_Asal'),
+                Status_Sekolah_Asal: getVal('Sekolah_Asal') ? getVal('Status_Sekolah_Asal') : '',
+                Alamat_Sekolah_Asal: getVal('Sekolah_Asal') ? getVal('Alamat_Sekolah_Asal') : '',
+                No_Seri_Ijazah: '',
+                Jarak_Ke_Madrasah: getVal('Jarak_Ke_Madrasah'),
+                Transportasi: getVal('Transportasi'),
+                Waktu_Tempuh: '',
                 Diterima_Di_Kelas: 'I',
                 Diterima_Pada_Tanggal: '',
                 Nama_Ayah: getVal('Nama_Ayah'),
-                Nama_Ibu: getVal('Nama_Ibu'),
-                Alamat_Orang_Tua: getVal('Alamat_Orang_Tua') || getVal('Alamat_Peserta_Didik'),
+                NIK_Ayah: getVal('NIK_Ayah'),
+                Status_Ayah: getVal('Status_Ayah') || 'Masih Hidup',
+                Tempat_Lahir_Ayah: getVal('Tempat_Lahir_Ayah'),
+                Tanggal_Lahir_Ayah: getVal('Tanggal_Lahir_Ayah'),
+                Pendidikan_Ayah: getVal('Pendidikan_Ayah'),
                 Pekerjaan_Ayah: getVal('Pekerjaan_Ayah'),
+                Penghasilan_Ayah: getVal('Penghasilan_Ayah'),
+                Status_Tempat_Tinggal_Ayah: getVal('Status_Tempat_Tinggal_Ayah'),
+                No_HP_Ayah: getVal('No_HP_Ayah'),
+                Nama_Ibu: getVal('Nama_Ibu'),
+                NIK_Ibu: getVal('NIK_Ibu'),
+                Status_Ibu: getVal('Status_Ibu') || 'Masih Hidup',
+                Tempat_Lahir_Ibu: getVal('Tempat_Lahir_Ibu'),
+                Tanggal_Lahir_Ibu: getVal('Tanggal_Lahir_Ibu'),
+                Pendidikan_Ibu: getVal('Pendidikan_Ibu'),
                 Pekerjaan_Ibu: getVal('Pekerjaan_Ibu'),
-                Nama_Wali: getVal('Nama_Wali'),
-                Pekerjaan_Wali: getVal('Pekerjaan_Wali'),
-                Alamat_Wali: getVal('Alamat_Wali')
+                Penghasilan_Ibu: getVal('Penghasilan_Ibu'),
+                Status_Tempat_Tinggal_Ibu: getVal('Status_Tempat_Tinggal_Ibu'),
+                No_HP_Ibu: getVal('No_HP_Ibu'),
+                Alamat_Orang_Tua: alamatSama ? alamatSiswa : (getVal('Alamat_Orang_Tua') || alamatSiswa),
+                Nama_Wali: tanpaWali ? '' : getVal('Nama_Wali'),
+                NIK_Wali: tanpaWali ? '' : getVal('NIK_Wali'),
+                No_HP_Wali: tanpaWali ? '' : getVal('No_HP_Wali'),
+                Pekerjaan_Wali: tanpaWali ? '' : getVal('Pekerjaan_Wali'),
+                Alamat_Wali: tanpaWali ? '' : getVal('Alamat_Wali')
             };
 
             const ringkasanHtml = `
-                <div class="text-left text-xs space-y-1.5 bg-cyan-50/70 border border-cyan-100 rounded-xl p-3.5 text-slate-700">
-                    <div><span class="text-slate-400">Nama:</span> <strong>${payload.Nama_Peserta_Didik}</strong></div>
-                    <div><span class="text-slate-400">NISN:</span> <strong>${payload.NISN || '-'}</strong></div>
-                    <div><span class="text-slate-400">TTL:</span> <strong>${payload.Tempat_Lahir}, ${payload.Tanggal_Lahir}</strong></div>
-                    <div><span class="text-slate-400">Sekolah Asal:</span> <strong>${payload.Sekolah_Asal || '-'}</strong></div>
-                    <div><span class="text-slate-400">Ayah / Ibu:</span> <strong>${payload.Nama_Ayah} / ${payload.Nama_Ibu}</strong></div>
-                    <div><span class="text-slate-400">No. HP/WA:</span> <strong>${payload.No_Telp_HP}</strong></div>
+                <div class="text-left text-xs bg-cyan-50/70 border border-cyan-100 rounded-2xl p-4 text-slate-700">
+                    <table class="w-full border-collapse">
+                        <tbody class="divide-y divide-cyan-100/80">
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top w-32">Nama Lengkap</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top w-2">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.Nama_Peserta_Didik}</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top">Jenis Kelamin</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.Jenis_Kelamin}</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top">TTL</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.Tempat_Lahir}, ${formatTanggalIndo(payload.Tanggal_Lahir)}</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top">NIK / No. KK</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.NIK_Siswa || '-'} / ${payload.No_KK || '-'}</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top">Sekolah Asal</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.Sekolah_Asal || '-'}</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top">Ayah / Ibu</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.Nama_Ayah} / ${payload.Nama_Ibu}</td>
+                            </tr>
+                            <tr>
+                                <td class="py-1.5 pr-2 text-slate-500 font-medium whitespace-nowrap align-top">No. HP Ayah / Ibu</td>
+                                <td class="py-1.5 pr-2 text-slate-400 align-top">:</td>
+                                <td class="py-1.5 font-bold text-slate-800 align-top">${payload.No_HP_Ayah || '-'} / ${payload.No_HP_Ibu || '-'}</td>
+                            </tr>
+                        </tbody>
+                    </table>
                 </div>
-                <p class="text-xs text-slate-500 mt-3">Pastikan data di atas sudah benar sebelum dikirim.</p>
+                <p class="text-xs text-slate-500 mt-3.5">Pastikan seluruh data di atas sudah benar sebelum dikirim.</p>
             `;
 
             Swal.fire({
@@ -286,7 +850,7 @@
                 showCancelButton: true,
                 confirmButtonText: '<i class="fas fa-check mr-1"></i> Ya, Kirim Sekarang',
                 cancelButtonText: 'Periksa Ulang',
-                confirmButtonColor: '#0891b2',
+                confirmButtonColor: '#059669',
                 cancelButtonColor: '#64748b',
                 reverseButtons: true
             }).then(result => {
@@ -303,10 +867,15 @@
                 google.script.run
                     .withSuccessHandler(function (res) {
                         document.getElementById('form-publik-identitas').reset();
+                        toggleDetailAsalSekolah();
+                        toggleAlamatOrtuSama();
+                        toggleFormWali();
+                        keLangkah(1);
                         Swal.fire({
                             icon: 'success',
                             title: 'Formulir Berhasil Terkirim!',
-                            html: `<p class="text-sm text-slate-600">Terima kasih, data atas nama <strong>${(res && res.nama) ? res.nama : payload.Nama_Peserta_Didik}</strong> telah berhasil tersimpan di sistem MI Miftahul Ulum Anggana.</p>`,
+                            html: `<p class="text-sm text-slate-600">Terima kasih, data atas nama <strong>${(res && res.nama) ? res.nama : payload.Nama_Peserta_Didik}</strong> telah tersimpan.</p>
+                                   ${(res && res.noUrut) ? `<div class="mt-3 p-3 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-800 font-bold">No. Urut Formulir: <span class="text-base">${res.noUrut}</span> (${res.tahunAjaran || ''})</div>` : ''}`,
                             confirmButtonText: 'Selesai',
                             confirmButtonColor: '#059669'
                         });

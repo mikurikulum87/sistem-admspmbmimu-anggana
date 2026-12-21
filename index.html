@@ -1158,7 +1158,7 @@ body.print-mode-laporan .lap-nama-ttd {
             <i class="fas fa-users w-6 text-cyan-400"></i> <span>Data Siswa</span>
         </a>
         <a href="javascript:void(0)" id="nav-identitas-siswa" onclick="switchView('identitas-siswa')" class="nav-link flex items-center px-3.5 py-2.5 rounded-xl text-sm hover:bg-white/10 transition-all font-medium whitespace-nowrap">
-            <i class="fas fa-id-card w-6 text-cyan-400"></i> <span class="truncate">Form Identitas Siswa</span>
+           <i class="fas fa-id-card w-6 text-cyan-400"></i> <span class="truncate">Form Identitas Siswa</span>
         </a>
         <a href="javascript:void(0)" id="nav-transaksi" onclick="switchView('transaksi')" class="nav-link flex items-center px-3.5 py-2.5 rounded-xl text-sm hover:bg-white/10 transition-all font-medium whitespace-nowrap">
             <i class="fas fa-wallet w-6 text-cyan-400"></i> <span>Pembayaran</span>
@@ -1783,16 +1783,20 @@ body.print-mode-laporan .lap-nama-ttd {
         <div>
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-cyan-100/80 border border-cyan-200/70 text-cyan-800 text-[11px] font-bold uppercase tracking-wider mb-2 shadow-sm">
                 <i class="fas fa-id-card text-cyan-600"></i>
-                PPDB / Siswa Baru
+                PMBM / Murid Baru
             </div>
-            <h2 class="text-2xl lg:text-3xl font-black text-slate-800 tracking-tight">Form Identitas Siswa Baru</h2>
-            <p class="text-slate-500 text-sm mt-0.5">Kelola biodata siswa baru (input manual &amp; formulir online tanpa login).</p>
+            <h2 class="text-2xl lg:text-3xl font-black text-slate-800 tracking-tight">Form Identitas Murid Baru</h2>
+            <p class="text-slate-500 text-sm mt-0.5">Kelola biodata murid baru (input manual &amp; formulir online tanpa login).</p>
         </div>
 
         <div class="flex flex-wrap gap-2.5 w-full xl:w-auto">
             <button type="button" onclick="openModalIdentitas()"
                     class="bg-gradient-to-r from-cyan-600 to-sky-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:from-cyan-700 hover:to-sky-700 shadow-md shadow-cyan-600/20 transition-all">
                 <i class="fas fa-plus mr-1.5"></i> Tambah Manual
+            </button>
+            <button type="button" onclick="sinkronSemuaIdentitas()"
+                    class="bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all">
+                <i class="fas fa-sync-alt mr-1.5"></i> Sinkronkan Semua
             </button>
             <button type="button" onclick="exportExcelIdentitasSiswa()"
                     class="bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all">
@@ -1851,7 +1855,17 @@ body.print-mode-laporan .lap-nama-ttd {
                 <span class="text-xs font-extrabold uppercase tracking-wider text-emerald-700/80">Sudah Sinkron</span>
                 <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fas fa-check-double"></i></div>
             </div>
-            <h3 id="isb-stat-sinkron" class="text-2xl font-black text-emerald-700">0</h3>
+            <div class="flex items-end justify-between gap-2">
+                <h3 id="isb-stat-sinkron" class="text-2xl font-black text-emerald-700">0</h3>
+                <div class="flex items-center gap-1.5 text-[11px] font-bold">
+                    <span class="px-2 py-0.5 rounded-lg bg-sky-50 text-sky-700 border border-sky-200/80" title="Siswa Laki-laki yang sudah sinkron">
+                        <i class="fas fa-mars mr-0.5"></i> <span id="isb-stat-sinkron-l">0</span> L
+                    </span>
+                    <span class="px-2 py-0.5 rounded-lg bg-pink-50 text-pink-700 border border-pink-200/80" title="Siswa Perempuan yang sudah sinkron">
+                        <i class="fas fa-venus mr-0.5"></i> <span id="isb-stat-sinkron-p">0</span> P
+                    </span>
+                </div>
+            </div>
             <p class="text-xs text-slate-400 mt-1">Masuk ke Data Siswa (Siswa Baru)</p>
         </div>
     </div>
@@ -20973,26 +20987,26 @@ function renderTableIdentitasSiswa() {
     const totalEl = document.getElementById('isb-stat-total');
     const onlineEl = document.getElementById('isb-stat-online');
     const sinkronEl = document.getElementById('isb-stat-sinkron');
+    const sinkronLEl = document.getElementById('isb-stat-sinkron-l');
+    const sinkronPEl = document.getElementById('isb-stat-sinkron-p');
 
     const jmlOnline = globalDataIdentitas.filter(x => x.Sumber === 'Online').length;
-    const jmlSinkron = globalDataIdentitas.filter(x => x.Status_Sinkron === 'Sudah').length;
+    const dataSinkron = globalDataIdentitas.filter(x => x.Status_Sinkron === 'Sudah');
+    const jmlSinkron = dataSinkron.length;
+    const jmlSinkronL = dataSinkron.filter(x => {
+        const jk = String(x.Jenis_Kelamin || '').trim().toLowerCase();
+        return jk.includes('laki') || jk === 'l';
+    }).length;
+    const jmlSinkronP = dataSinkron.filter(x => {
+        const jk = String(x.Jenis_Kelamin || '').trim().toLowerCase();
+        return jk.includes('perempuan') || jk === 'p';
+    }).length;
 
     if (totalEl) totalEl.textContent = globalDataIdentitas.length.toLocaleString('id-ID');
     if (onlineEl) onlineEl.textContent = jmlOnline.toLocaleString('id-ID');
     if (sinkronEl) sinkronEl.textContent = jmlSinkron.toLocaleString('id-ID');
-
-    const q = (document.getElementById('isb-search')?.value || '').toLowerCase();
-    const filterSumber = document.getElementById('isb-filter-sumber')?.value || '';
-
-    const res = globalDataIdentitas.filter(s => {
-        const cocokTeks =
-            (s.Nama_Peserta_Didik || '').toLowerCase().includes(q) ||
-            (s.NISN || '').toLowerCase().includes(q) ||
-            (s.NIS || '').toLowerCase().includes(q) ||
-            (s.Sekolah_Asal || '').toLowerCase().includes(q);
-        const cocokSumber = !filterSumber || s.Sumber === filterSumber;
-        return cocokTeks && cocokSumber;
-    });
+    if (sinkronLEl) sinkronLEl.textContent = jmlSinkronL.toLocaleString('id-ID');
+    if (sinkronPEl) sinkronPEl.textContent = jmlSinkronP.toLocaleString('id-ID');
 
     const tb = document.getElementById('tbody-identitas-siswa');
     if (!tb) return;
@@ -21015,7 +21029,7 @@ function renderTableIdentitasSiswa() {
             : '';
 
         const btnSinkron = s.Status_Sinkron === 'Sudah'
-            ? `<span class="text-emerald-500 p-1.5" title="Sudah masuk ke Data Siswa"><i class="fas fa-check-circle text-sm"></i></span>`
+            ? `<button onclick="batalSinkronKeDataSiswa('${s.ID_Pendaftar}', '${String(s.Nama_Peserta_Didik || '').replace(/'/g, "\\'")}')" class="text-amber-500 hover:bg-amber-50 p-1.5 rounded-lg hover:text-amber-700 hover:scale-110 transition-all" title="Batalkan Sinkronisasi dari Data Siswa"><i class="fas fa-undo text-sm"></i></button>`
             : `<button onclick="sinkronKeDataSiswa('${s.ID_Pendaftar}')" class="text-emerald-600 hover:bg-emerald-50 p-1.5 rounded-lg hover:scale-110 transition-all" title="Sinkron ke Data Siswa (Kelas: Siswa Baru)"><i class="fas fa-user-plus text-sm"></i></button>`;
 
         const dataJson = JSON.stringify(s).replace(/'/g, '&#39;');
@@ -21179,6 +21193,76 @@ function sinkronKeDataSiswa(idPendaftar) {
 }
 
 /**
+ * Membatalkan sinkronisasi 1 siswa (mengembalikan status ke "Belum" & menghapus dari DATA_SISWA)
+ */
+function batalSinkronKeDataSiswa(idPendaftar, namaSiswa) {
+    if (typeof Swal === 'undefined') return;
+    Swal.fire({
+        title: 'Batalkan Sinkronisasi?',
+        html: `<p class="text-sm text-slate-600">Data <strong>${namaSiswa || 'siswa ini'}</strong> akan dihapus dari menu <strong>Data Siswa</strong> dan statusnya dikembalikan menjadi <strong>Belum Sinkron</strong>.</p>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Ya, Batalkan',
+        cancelButtonText: 'Tutup',
+        confirmButtonColor: '#d97706'
+    }).then(r => {
+        if (!r.isConfirmed) return;
+        Swal.fire({
+            title: 'Membatalkan...',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+        google.script.run
+            .withSuccessHandler(function (res) {
+                Swal.fire('Dibatalkan!', `Sinkronisasi atas nama ${res.nama} telah dibatalkan.`, 'success');
+                loadIdentitasSiswaBaru();
+                if (typeof loadDataSiswa === 'function') loadDataSiswa();
+            })
+            .withFailureHandler(err => Swal.fire('Gagal', err.message || 'Gagal membatalkan sinkronisasi.', 'error'))
+            .batalSinkronIdentitasKeDataSiswa(getTokenIdentitas(), idPendaftar);
+    });
+}
+
+/**
+ * Menyinkronkan SEKALIGUS seluruh siswa yang statusnya masih "Belum"
+ */
+function sinkronSemuaIdentitas() {
+    if (typeof Swal === 'undefined') return;
+    const belumSinkron = globalDataIdentitas.filter(x => x.Status_Sinkron !== 'Sudah').length;
+    if (belumSinkron === 0) {
+        Swal.fire('Sudah Sinkron Semua', 'Seluruh data pendaftar yang masuk sudah tersinkronisasi ke Data Siswa.', 'info');
+        return;
+    }
+    Swal.fire({
+        title: 'Sinkronkan Semua Data?',
+        html: `<p class="text-sm text-slate-600">Ada <strong>${belumSinkron} siswa</strong> yang belum disinkronkan. Semua akan dimasukkan ke menu <strong>Data Siswa</strong> dengan kelas <strong>Siswa Baru</strong>.</p>`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: `<i class="fas fa-sync-alt mr-1"></i> Ya, Sinkronkan (${belumSinkron})`,
+        cancelButtonText: 'Batal',
+        confirmButtonColor: '#4f46e5'
+    }).then(r => {
+        if (!r.isConfirmed) return;
+        Swal.fire({
+            title: 'Menyinkronkan Data...',
+            text: 'Mohon tunggu sebentar.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+        google.script.run
+            .withSuccessHandler(function (res) {
+                Swal.fire('Selesai!', `Sebanyak <strong>${res.jumlah || 0} siswa</strong> berhasil disinkronkan ke Data Siswa.`, 'success');
+                loadIdentitasSiswaBaru();
+                if (typeof loadDataSiswa === 'function') loadDataSiswa();
+            })
+            .withFailureHandler(err => Swal.fire('Gagal', err.message || 'Gagal melakukan sinkronisasi massal.', 'error'))
+            .sinkronSemuaIdentitasKeDataSiswa(getTokenIdentitas());
+    });
+}
+
+/**
  * Menghasilkan URL absolut ke file mandiri form-identitas.html
  */
 function getLinkFormIdentitasPublik() {
@@ -21226,7 +21310,10 @@ function salinLinkFormIdentitas() {
 }
 
 /**
- * Export Excel (.xlsx) SELURUH data masuk (Manual + Online) sesuai susunan poin 1–16 PDF
+ * Export Excel (.xlsx) SELURUH data masuk (Manual + Online)
+ * Mengacu pada urutan kolom Format Data Siswa PMBM / EMIS
+ * Semua nomor (NIK, No. KK, NISN, No. HP, Kode Pos) diformat sebagai TEKS
+ * agar angka 0 di depan tidak hilang dan tidak berubah menjadi notasi ilmiah.
  */
 function exportExcelIdentitasSiswa() {
     if (!globalDataIdentitas.length) {
@@ -21238,38 +21325,230 @@ function exportExcelIdentitasSiswa() {
         return;
     }
 
-    const rows = globalDataIdentitas.map((s, idx) => ({
-        'No': idx + 1,
-        'Sumber': s.Sumber || '-',
-        '1. Nama Peserta Didik': s.Nama_Peserta_Didik || '',
-        '2. NIS': s.NIS || '',
-        '3. NISN': s.NISN || '',
-        '4. Tempat Tanggal Lahir': [s.Tempat_Lahir, s.Tanggal_Lahir].filter(Boolean).join(', '),
-        'Umur': hitungUmurSiswa(s.Tanggal_Lahir),
-        '5. Jenis Kelamin': s.Jenis_Kelamin || '',
-        '6. Agama': s.Agama || '',
-        '7. Status dalam Keluarga': s.Status_Dalam_Keluarga || '',
-        '8. Anak ke': s.Anak_Ke || '',
-        '9. Alamat Peserta Didik': s.Alamat_Peserta_Didik || '',
-        '10. No. Telepon Rumah/HP': s.No_Telp_HP || '',
-        '11. Sekolah Asal': s.Sekolah_Asal || '',
-        '12a. Diterima di Kelas': s.Diterima_Di_Kelas || '',
-        '12b. Diterima Pada Tanggal': s.Diterima_Pada_Tanggal || '',
-        '13a. Nama Ayah': s.Nama_Ayah || '',
-        '13b. Nama Ibu': s.Nama_Ibu || '',
-        '14. Alamat Orang Tua': s.Alamat_Orang_Tua || '',
-        '15a. Pekerjaan Ayah': s.Pekerjaan_Ayah || '',
-        '15b. Pekerjaan Ibu': s.Pekerjaan_Ibu || '',
-        '16a. Nama Wali Siswa': s.Nama_Wali || '',
-        '16b. Pekerjaan Wali': s.Pekerjaan_Wali || '',
-        '16c. Alamat Wali Siswa': s.Alamat_Wali || '',
-        'Status Sinkron': s.Status_Sinkron || 'Belum'
-    }));
+    const bersihTeks = val => String(val ?? '').trim().replace(/^'+/, '');
 
-    const ws = XLSX.utils.json_to_sheet(rows);
+    const headers = [
+        'No',
+        'No. Urut Formulir',
+        'Tahun Ajaran',
+        'Sumber Input',
+        'Nama Lengkap Peserta Didik',
+        'Jenis Kelamin',
+        'NIK Siswa',
+        'No. Kartu Keluarga (KK)',
+        'NISN',
+        'NIS Lokal',
+        'Tempat Lahir',
+        'Tanggal Lahir',
+        'Umur',
+        'Agama',
+        'Status dalam Keluarga',
+        'Anak ke-',
+        'Jumlah Saudara',
+        'Dibiayai Sekolah Oleh',
+        'Status Tempat Tinggal Anak',
+        'Hobi Anak',
+        'Cita-Cita Anak',
+        'Alamat Lengkap Siswa',
+        'RT / RW',
+        'Desa / Kelurahan',
+        'Kecamatan',
+        'Kabupaten / Kota',
+        'Provinsi',
+        'Kode Pos',
+        'Asal Sekolah (TK/RA/PAUD)',
+        'Status Sekolah Asal',
+        'Alamat Sekolah Asal',
+        'Jarak ke Madrasah',
+        'Alat Transportasi',
+        'Diterima di Kelas',
+        'Diterima Pada Tanggal',
+        'Nama Ayah',
+        'NIK Ayah',
+        'Status Ayah',
+        'Tempat Lahir Ayah',
+        'Tanggal Lahir Ayah',
+        'Pendidikan Terakhir Ayah',
+        'Pekerjaan Ayah',
+        'Penghasilan Ayah / Bulan',
+        'Status Tempat Tinggal Ayah',
+        'No. HP Ayah',
+        'Nama Ibu',
+        'NIK Ibu',
+        'Status Ibu',
+        'Tempat Lahir Ibu',
+        'Tanggal Lahir Ibu',
+        'Pendidikan Terakhir Ibu',
+        'Pekerjaan Ibu',
+        'Penghasilan Ibu / Bulan',
+        'Status Tempat Tinggal Ibu',
+        'No. HP Ibu',
+        'Alamat Orang Tua',
+        'Nama Wali Siswa',
+        'NIK Wali',
+        'No. HP Wali',
+        'Pekerjaan Wali',
+        'Alamat Wali Siswa',
+        'Status Sinkron',
+        'Keterangan Kelengkapan Berkas'
+    ];
+
+    const aoa = [headers];
+    globalDataIdentitas.forEach((s, idx) => {
+        aoa.push([
+            idx + 1,
+            bersihTeks(s.No_Urut_Formulir),
+            bersihTeks(s.Tahun_Ajaran_Formulir),
+            bersihTeks(s.Sumber || '-'),
+            bersihTeks(s.Nama_Peserta_Didik),
+            bersihTeks(s.Jenis_Kelamin),
+            bersihTeks(s.NIK_Siswa),
+            bersihTeks(s.No_KK),
+            bersihTeks(s.NISN),
+            bersihTeks(s.NIS),
+            bersihTeks(s.Tempat_Lahir),
+            bersihTeks(s.Tanggal_Lahir),
+            hitungUmurSiswa(s.Tanggal_Lahir),
+            bersihTeks(s.Agama || 'Islam'),
+            bersihTeks(s.Status_Dalam_Keluarga),
+            bersihTeks(s.Anak_Ke),
+            bersihTeks(s.Jumlah_Saudara),
+            bersihTeks(s.Dibiayai_Oleh),
+            bersihTeks(s.Status_Tempat_Tinggal),
+            bersihTeks(s.Hobi),
+            bersihTeks(s.Cita_Cita),
+            bersihTeks(s.Alamat_Peserta_Didik),
+            bersihTeks(s.RT_RW),
+            bersihTeks(s.Desa_Kelurahan),
+            bersihTeks(s.Kecamatan),
+            bersihTeks(s.Kabupaten_Kota),
+            bersihTeks(s.Provinsi),
+            bersihTeks(s.Kode_Pos),
+            bersihTeks(s.Sekolah_Asal),
+            bersihTeks(s.Status_Sekolah_Asal),
+            bersihTeks(s.Alamat_Sekolah_Asal),
+            bersihTeks(s.Jarak_Ke_Madrasah),
+            bersihTeks(s.Transportasi),
+            bersihTeks(s.Diterima_Di_Kelas),
+            bersihTeks(s.Diterima_Pada_Tanggal),
+            bersihTeks(s.Nama_Ayah),
+            bersihTeks(s.NIK_Ayah),
+            bersihTeks(s.Status_Ayah),
+            bersihTeks(s.Tempat_Lahir_Ayah),
+            bersihTeks(s.Tanggal_Lahir_Ayah),
+            bersihTeks(s.Pendidikan_Ayah),
+            bersihTeks(s.Pekerjaan_Ayah),
+            bersihTeks(s.Penghasilan_Ayah),
+            bersihTeks(s.Status_Tempat_Tinggal_Ayah),
+            bersihTeks(s.No_HP_Ayah),
+            bersihTeks(s.Nama_Ibu),
+            bersihTeks(s.NIK_Ibu),
+            bersihTeks(s.Status_Ibu),
+            bersihTeks(s.Tempat_Lahir_Ibu),
+            bersihTeks(s.Tanggal_Lahir_Ibu),
+            bersihTeks(s.Pendidikan_Ibu),
+            bersihTeks(s.Pekerjaan_Ibu),
+            bersihTeks(s.Penghasilan_Ibu),
+            bersihTeks(s.Status_Tempat_Tinggal_Ibu),
+            bersihTeks(s.No_HP_Ibu),
+            bersihTeks(s.Alamat_Orang_Tua),
+            bersihTeks(s.Nama_Wali),
+            bersihTeks(s.NIK_Wali),
+            bersihTeks(s.No_HP_Wali),
+            bersihTeks(s.Pekerjaan_Wali),
+            bersihTeks(s.Alamat_Wali),
+            bersihTeks(s.Status_Sinkron || 'Belum'),
+            bersihTeks(s.Keterangan_Berkas)
+        ]);
+    });
+
+    const ws = XLSX.utils.aoa_to_sheet(aoa);
+
+    // Atur lebar setiap kolom (wch = jumlah karakter) agar langsung rapi saat dibuka di Excel
+    ws['!cols'] = [
+        { wch: 5 },  // No
+        { wch: 18 }, // No. Urut Formulir
+        { wch: 14 }, // Tahun Ajaran
+        { wch: 14 }, // Sumber Input
+        { wch: 32 }, // Nama Lengkap Peserta Didik
+        { wch: 14 }, // Jenis Kelamin
+        { wch: 20 }, // NIK Siswa
+        { wch: 20 }, // No. Kartu Keluarga (KK)
+        { wch: 16 }, // NISN
+        { wch: 14 }, // NIS Lokal
+        { wch: 18 }, // Tempat Lahir
+        { wch: 14 }, // Tanggal Lahir
+        { wch: 13 }, // Umur
+        { wch: 10 }, // Agama
+        { wch: 20 }, // Status dalam Keluarga
+        { wch: 10 }, // Anak ke-
+        { wch: 15 }, // Jumlah Saudara
+        { wch: 22 }, // Dibiayai Sekolah Oleh
+        { wch: 24 }, // Status Tempat Tinggal Anak
+        { wch: 16 }, // Hobi Anak
+        { wch: 16 }, // Cita-Cita Anak
+        { wch: 32 }, // Alamat Lengkap Siswa
+        { wch: 10 }, // RT / RW
+        { wch: 18 }, // Desa / Kelurahan
+        { wch: 16 }, // Kecamatan
+        { wch: 20 }, // Kabupaten / Kota
+        { wch: 18 }, // Provinsi
+        { wch: 11 }, // Kode Pos
+        { wch: 26 }, // Asal Sekolah (TK/RA/PAUD)
+        { wch: 18 }, // Status Sekolah Asal
+        { wch: 28 }, // Alamat Sekolah Asal
+        { wch: 20 }, // Jarak ke Madrasah
+        { wch: 18 }, // Alat Transportasi
+        { wch: 16 }, // Diterima di Kelas
+        { wch: 20 }, // Diterima Pada Tanggal
+        { wch: 26 }, // Nama Ayah
+        { wch: 20 }, // NIK Ayah
+        { wch: 16 }, // Status Ayah
+        { wch: 18 }, // Tempat Lahir Ayah
+        { wch: 16 }, // Tanggal Lahir Ayah
+        { wch: 22 }, // Pendidikan Terakhir Ayah
+        { wch: 20 }, // Pekerjaan Ayah
+        { wch: 24 }, // Penghasilan Ayah / Bulan
+        { wch: 24 }, // Status Tempat Tinggal Ayah
+        { wch: 16 }, // No. HP Ayah
+        { wch: 26 }, // Nama Ibu
+        { wch: 20 }, // NIK Ibu
+        { wch: 16 }, // Status Ibu
+        { wch: 18 }, // Tempat Lahir Ibu
+        { wch: 16 }, // Tanggal Lahir Ibu
+        { wch: 22 }, // Pendidikan Terakhir Ibu
+        { wch: 20 }, // Pekerjaan Ibu
+        { wch: 24 }, // Penghasilan Ibu / Bulan
+        { wch: 24 }, // Status Tempat Tinggal Ibu
+        { wch: 16 }, // No. HP Ibu
+        { wch: 30 }, // Alamat Orang Tua
+        { wch: 24 }, // Nama Wali Siswa
+        { wch: 20 }, // NIK Wali
+        { wch: 16 }, // No. HP Wali
+        { wch: 20 }, // Pekerjaan Wali
+        { wch: 28 }, // Alamat Wali Siswa
+        { wch: 14 }, // Status Sinkron
+        { wch: 30 }  // Keterangan Kelengkapan Berkas
+    ];
+
+    // Atur tinggi baris header agar lebih lega dan mudah dibaca
+    ws['!rows'] = [{ hpt: 28 }];
+
+    // Paksa kolom nomor identitas & telepon menjadi tipe String ('s') di Excel
+    const kolomTeksIdx = [1, 6, 7, 8, 9, 27, 36, 44, 46, 54, 57, 58];
+    for (let r = 1; r < aoa.length; r++) {
+        kolomTeksIdx.forEach(c => {
+            const addr = XLSX.utils.encode_cell({ r, c });
+            if (ws[addr] && ws[addr].v !== '') {
+                ws[addr].t = 's';
+                ws[addr].z = '@';
+            }
+        });
+    }
+
     const wb = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(wb, ws, 'Identitas Siswa Baru');
-    XLSX.writeFile(wb, `Identitas_Siswa_Baru_${new Date().toISOString().slice(0, 10)}.xlsx`);
+    XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa PMBM');
+    XLSX.writeFile(wb, `Data_Murid_Baru_Madrasah_${new Date().toISOString().slice(0, 10)}.xlsx`);
 }
 
 // ============================================================================
@@ -21321,6 +21600,22 @@ function cetakIdentitasSatu(data) {
         .filter(Boolean).join(', ');
     const tglTerima = _formatTanggalIndoIdentitas(data.Diterima_Pada_Tanggal) ||
         _formatTanggalIndoIdentitas(new Date().toISOString().slice(0, 10));
+
+    // Pastikan nomor HP selalu menampilkan angka 0 di depan (termasuk untuk data lama di Sheet)
+    const bersihNomor = v => String(v || '').trim().replace(/^'+/, '');
+    let noHpTampil = bersihNomor(data.No_Telp_HP);
+    if (noHpTampil && !noHpTampil.startsWith('0') && !noHpTampil.startsWith('+')) {
+        noHpTampil = '0' + noHpTampil;
+    }
+    const nikSiswaTampil = bersihNomor(data.NIK_Siswa);
+    const noKkTampil = bersihNomor(data.No_KK);
+    const noUrutTampil = bersihNomor(data.No_Urut_Formulir);
+    const tapelTampil = bersihNomor(data.Tahun_Ajaran_Formulir);
+    const asalSekolahLengkap = [
+        data.Sekolah_Asal,
+        data.Status_Sekolah_Asal ? `(${data.Status_Sekolah_Asal})` : '',
+        data.Alamat_Sekolah_Asal ? `- ${data.Alamat_Sekolah_Asal}` : ''
+    ].filter(Boolean).join(' ');
 
     // Ambil nama Kepala Madrasah & NIP secara dinamis dari Pengaturan aplikasi
     const pengaturan = window.globalSettings || window.dataPengaturan || window.appSettings || {};
@@ -21434,8 +21729,23 @@ function cetakIdentitasSatu(data) {
             font-weight: bold;
             text-transform: uppercase;
             text-decoration: underline;
-            margin: 8px 0 12px;
+            margin: 6px 0 4px;
             letter-spacing: 0.5px;
+        }
+        .sub-meta {
+            text-align: center;
+            font-size: 9.5pt;
+            margin-bottom: 10px;
+            color: #222;
+        }
+        table.bio {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        table.bio td {
+            padding: 1.8px 4px;
+            vertical-align: top;
+            line-height: 1.24;
         }
         table.bio {
             width: 100%;
@@ -21538,19 +21848,20 @@ function cetakIdentitasSatu(data) {
         </div>
 
         <div class="judul">Identitas Peserta Didik</div>
+        ${(noUrutTampil || tapelTampil) ? `<div class="sub-meta">No. Urut Formulir: <strong>${_escIdentitas(noUrutTampil || '-')}</strong> &nbsp;|&nbsp; Tahun Ajaran: <strong>${_escIdentitas(tapelTampil || '-')}</strong></div>` : ''}
 
         <table class="bio">
             <tr><td class="no">1.</td><td class="lbl">Nama Peserta Didik</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Peserta_Didik)}</strong></td></tr>
-            <tr><td class="no">2.</td><td class="lbl">NIS</td><td class="sep">:</td><td class="val">${_escIdentitas(data.NIS)}</td></tr>
-            <tr><td class="no">3.</td><td class="lbl">NISN</td><td class="sep">:</td><td class="val">${_escIdentitas(data.NISN)}</td></tr>
+            <tr><td class="no">2.</td><td class="lbl">NIK Siswa / No. KK</td><td class="sep">:</td><td class="val">${_escIdentitas(nikSiswaTampil || '-')} &nbsp;/&nbsp; ${_escIdentitas(noKkTampil || '-')}</td></tr>
+            <tr><td class="no">3.</td><td class="lbl">NISN</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NISN) || '-')}</td></tr>
             <tr><td class="no">4.</td><td class="lbl">Tempat Tanggal Lahir</td><td class="sep">:</td><td class="val">${_escIdentitas(ttl)}</td></tr>
             <tr><td class="no">5.</td><td class="lbl">Jenis Kelamin</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Jenis_Kelamin)}</td></tr>
             <tr><td class="no">6.</td><td class="lbl">Agama</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Agama)}</td></tr>
             <tr><td class="no">7.</td><td class="lbl">Status dalam Keluarga</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Dalam_Keluarga)}</td></tr>
             <tr><td class="no">8.</td><td class="lbl">Anak ke</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Anak_Ke)}</td></tr>
             <tr><td class="no">9.</td><td class="lbl">Alamat Peserta Didik</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Peserta_Didik)}</td></tr>
-            <tr><td class="no">10.</td><td class="lbl">Nomor Telepon Rumah/HP</td><td class="sep">:</td><td class="val">${_escIdentitas(data.No_Telp_HP)}</td></tr>
-            <tr><td class="no">11.</td><td class="lbl">Sekolah Asal</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Sekolah_Asal)}</td></tr>
+            <tr><td class="no">10.</td><td class="lbl">Nomor Telepon Rumah/HP</td><td class="sep">:</td><td class="val">${_escIdentitas(noHpTampil)}</td></tr>
+            <tr><td class="no">11.</td><td class="lbl">Sekolah Asal</td><td class="sep">:</td><td class="val">${_escIdentitas(asalSekolahLengkap || '-')}</td></tr>
             <tr><td class="no">12.</td><td class="lbl">Diterima di sekolah ini</td><td class="sep"></td><td class="val"></td></tr>
             <tr><td class="no"></td><td class="lbl sub">a. Di kelas</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Diterima_Di_Kelas || 'I')}</td></tr>
             <tr><td class="no"></td><td class="lbl sub">b. Pada tanggal</td><td class="sep">:</td><td class="val">${_escIdentitas(tglTerima)}</td></tr>
@@ -21559,8 +21870,8 @@ function cetakIdentitasSatu(data) {
             <tr><td class="no"></td><td class="lbl sub">b. Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Nama_Ibu)}</td></tr>
             <tr><td class="no">14.</td><td class="lbl">Alamat Orang Tua</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Orang_Tua)}</td></tr>
             <tr><td class="no">15.</td><td class="lbl">Pekerjaan Orang Tua</td><td class="sep"></td><td class="val"></td></tr>
-            <tr><td class="no"></td><td class="lbl sub">a. Ayah</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ayah)}</td></tr>
-            <tr><td class="no"></td><td class="lbl sub">b. Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ibu)}</td></tr>
+            <tr><td class="no"></td><td class="lbl sub">a. Ayah</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ayah)}${data.Status_Tempat_Tinggal_Ayah ? ` (${_escIdentitas(data.Status_Tempat_Tinggal_Ayah)})` : ''}</td></tr>
+            <tr><td class="no"></td><td class="lbl sub">b. Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ibu)}${data.Status_Tempat_Tinggal_Ibu ? ` (${_escIdentitas(data.Status_Tempat_Tinggal_Ibu)})` : ''}</td></tr>
             <tr><td class="no">16.</td><td class="lbl">Nama Wali Siswa</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Nama_Wali)}</td></tr>
             <tr><td class="no"></td><td class="lbl sub">Pekerjaan Wali</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Wali)}</td></tr>
             <tr><td class="no"></td><td class="lbl sub">Alamat Wali Siswa</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Wali)}</td></tr>
