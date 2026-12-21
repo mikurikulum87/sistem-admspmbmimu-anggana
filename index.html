@@ -21784,12 +21784,14 @@ function _escIdentitas(val) {
 }
 
 /**
- * Mengubah format YYYY-MM-DD menjadi "16 Maret 2014"
+ * Mengubah format YYYY-MM-DD (atau YYYY-MM-DD HH:mm:ss) menjadi "16 Maret 2014"
  */
 function _formatTanggalIndoIdentitas(tglStr) {
     if (!tglStr) return '';
-    const d = new Date(tglStr + 'T00:00:00');
-    if (isNaN(d.getTime())) return tglStr;
+    // Bersihkan jam 00:00:00 jika ikut terbawa dari Google Sheets
+    const tglBersih = String(tglStr).trim().slice(0, 10);
+    const d = new Date(tglBersih + 'T00:00:00');
+    if (isNaN(d.getTime())) return String(tglStr).replace(/\s*00:00:00\s*$/, '').trim();
     return d.toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
@@ -22076,7 +22078,7 @@ function cetakIdentitasSatu(data) {
             <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlSiswa)}</td></tr>
             <tr><td class="lbl">Agama</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Agama || 'Islam')}</td></tr>
             <tr><td class="lbl">Status dalam Keluarga</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Dalam_Keluarga || 'Anak Kandung')}</td></tr>
-            <tr><td class="lbl">Anak ke- / Jumlah Saudara</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Anak_Ke || '-')} dari ${_escIdentitas(data.Jumlah_Saudara ? (Number(data.Jumlah_Saudara) + 1) : '-')} bersaudara (${_escIdentitas(data.Jumlah_Saudara || '0')} saudara)</td></tr>
+            <tr><td class="lbl">Anak ke- / Jumlah Saudara</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Anak_Ke || '-')} dari ${_escIdentitas(data.Jumlah_Saudara || '-')} bersaudara</td></tr>
             <tr><td class="lbl">Dibiayai Sekolah Oleh</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Dibiayai_Oleh || 'Orang Tua')}</td></tr>
             <tr><td class="lbl">Status Tempat Tinggal Anak</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Tempat_Tinggal || '-')}</td></tr>
             <tr><td class="lbl">Hobi / Cita-Cita</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Hobi || '-')} &nbsp;/&nbsp; ${_escIdentitas(data.Cita_Cita || '-')}</td></tr>
@@ -22100,7 +22102,7 @@ function cetakIdentitasSatu(data) {
                     <tr><td class="lbl">Nama Ayah</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Ayah || '-')}</strong></td></tr>
                     <tr><td class="lbl">NIK Ayah</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NIK_Ayah) || '-')}</td></tr>
                     <tr><td class="lbl">Status</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Ayah || 'Masih Hidup')}</td></tr>
-                    <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlAyah)}</td></tr>
+                    <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlAyah)}</td></tr>
                     <tr><td class="lbl">Pendidikan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pendidikan_Ayah || '-')}</td></tr>
                     <tr><td class="lbl">Pekerjaan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ayah || '-')}</td></tr>
                     <tr><td class="lbl">Penghasilan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Penghasilan_Ayah || '-')}</td></tr>
@@ -22114,7 +22116,7 @@ function cetakIdentitasSatu(data) {
                     <tr><td class="lbl">Nama Ibu</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Ibu || '-')}</strong></td></tr>
                     <tr><td class="lbl">NIK Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NIK_Ibu) || '-')}</td></tr>
                     <tr><td class="lbl">Status</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Ibu || 'Masih Hidup')}</td></tr>
-                    <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlIbu)}</td></tr>
+                    <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlIbu)}</td></tr>
                     <tr><td class="lbl">Pendidikan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pendidikan_Ibu || '-')}</td></tr>
                     <tr><td class="lbl">Pekerjaan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ibu || '-')}</td></tr>
                     <tr><td class="lbl">Penghasilan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Penghasilan_Ibu || '-')}</td></tr>
