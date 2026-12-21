@@ -822,8 +822,8 @@ body.print-mode-laporan .lap-nama-ttd {
 
           <h1 class="text-3xl sm:text-4xl lg:text-5xl
                      font-extrabold leading-tight tracking-tight mb-6">
-            Sistem Rekap
-            <span class="text-cyan-200">Uang Gedung</span>
+            Sistem Administrasi
+            <span class="text-cyan-200">Penerimaan Siswa Baru</span>
           </h1>
 
           <p class="text-base sm:text-lg lg:text-xl
@@ -842,7 +842,7 @@ body.print-mode-laporan .lap-nama-ttd {
                 <i class="fas fa-users text-cyan-100"></i>
               </div>
               <span class="text-sm sm:text-base text-cyan-50">
-                Pengelolaan data siswa
+                Pengelolaan data siswa baru
               </span>
             </div>
 
@@ -20846,7 +20846,7 @@ window.addEventListener('load', function () {
     }
   }
 
- // ============================================================================
+// ============================================================================
 // LOGIKA FRONTEND FORM IDENTITAS SISWA BARU
 // Tempelkan di dalam <script> pada index.html
 // Pastikan di switchView(view) ditambahkan:
@@ -21103,12 +21103,26 @@ function submitIdentitasManual(e) {
     btn.disabled = true;
     btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1.5"></i> Menyimpan...';
 
+    const isEdit = Boolean(payload.ID_Pendaftar);
+
     google.script.run
         .withSuccessHandler(function () {
             btn.disabled = false;
             btn.innerHTML = htmlLama;
             closeModalIdentitas();
-            if (typeof showToast === 'function') showToast('Berhasil', 'Biodata siswa baru berhasil disimpan.', 'success');
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: isEdit ? 'Berhasil Diperbarui!' : 'Berhasil Ditambahkan!',
+                    html: isEdit
+                        ? `<p class="text-sm text-slate-600">Biodata <strong>${payload.Nama_Peserta_Didik}</strong> telah berhasil diperbarui.</p>`
+                        : `<p class="text-sm text-slate-600">Biodata <strong>${payload.Nama_Peserta_Didik}</strong> telah berhasil disimpan.</p>`,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Berhasil', isEdit ? 'Biodata siswa baru berhasil diperbarui.' : 'Biodata siswa baru berhasil disimpan.', 'success');
+            }
             loadIdentitasSiswaBaru();
         })
         .withFailureHandler(function (err) {
