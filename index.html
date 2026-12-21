@@ -21767,7 +21767,7 @@ function exportExcelIdentitasSiswa() {
 }
 
 // ============================================================================
-// TAHAP 3: CETAK A4 IDENTITAS PESERTA DIDIK (1 SISWA PER LEMBAR)
+// TAHAP 3: CETAK A4 FORMULIR PMBM SESUAI EMIS (1 SISWA PER LEMBAR)
 // Tempelkan di dalam <script> pada index.html (setelah script Tahap 2)
 // ============================================================================
 
@@ -21798,7 +21798,8 @@ function _formatTanggalIndoIdentitas(tglStr) {
 }
 
 /**
- * Mencetak 1 lembar A4 Identitas Peserta Didik
+ * Mencetak 1 lembar A4 Formulir PMBM Sesuai EMIS
+ * Bagian tanda tangan: Orang Tua / Wali (nama dikosongkan titik-titik)
  */
 function cetakIdentitasSatu(data) {
     if (!data) return;
@@ -21811,53 +21812,42 @@ function cetakIdentitasSatu(data) {
         return;
     }
 
-    const ttl = [data.Tempat_Lahir, _formatTanggalIndoIdentitas(data.Tanggal_Lahir)]
-        .filter(Boolean).join(', ');
-    const tglTerima = _formatTanggalIndoIdentitas(data.Diterima_Pada_Tanggal) ||
+    const bersihNomor = v => String(v || '').trim().replace(/^'+/, '');
+    const fmtHp = v => {
+        let hp = bersihNomor(v);
+        if (hp && !hp.startsWith('0') && !hp.startsWith('+')) hp = '0' + hp;
+        return hp || '-';
+    };
+
+    const ttlSiswa = [data.Tempat_Lahir, _formatTanggalIndoIdentitas(data.Tanggal_Lahir)].filter(Boolean).join(', ') || '-';
+    const ttlAyah = [data.Tempat_Lahir_Ayah, _formatTanggalIndoIdentitas(data.Tanggal_Lahir_Ayah)].filter(Boolean).join(', ') || '-';
+    const ttlIbu = [data.Tempat_Lahir_Ibu, _formatTanggalIndoIdentitas(data.Tanggal_Lahir_Ibu)].filter(Boolean).join(', ') || '-';
+
+    const tglCetak = _formatTanggalIndoIdentitas(data.Diterima_Pada_Tanggal) ||
         _formatTanggalIndoIdentitas(new Date().toISOString().slice(0, 10));
 
-    // Pastikan nomor HP selalu menampilkan angka 0 di depan (termasuk untuk data lama di Sheet)
-    const bersihNomor = v => String(v || '').trim().replace(/^'+/, '');
-    let noHpTampil = bersihNomor(data.No_Telp_HP);
-    if (noHpTampil && !noHpTampil.startsWith('0') && !noHpTampil.startsWith('+')) {
-        noHpTampil = '0' + noHpTampil;
-    }
-    const nikSiswaTampil = bersihNomor(data.NIK_Siswa);
-    const noKkTampil = bersihNomor(data.No_KK);
-    const noUrutTampil = bersihNomor(data.No_Urut_Formulir);
-    const tapelTampil = bersihNomor(data.Tahun_Ajaran_Formulir);
-    const asalSekolahLengkap = [
-        data.Sekolah_Asal,
-        data.Status_Sekolah_Asal ? `(${data.Status_Sekolah_Asal})` : '',
-        data.Alamat_Sekolah_Asal ? `- ${data.Alamat_Sekolah_Asal}` : ''
-    ].filter(Boolean).join(' ');
+    const noUrutTampil = bersihNomor(data.No_Urut_Formulir) || '-';
+    const tapelTampil = bersihNomor(data.Tahun_Ajaran_Formulir) || '-';
 
-    // Ambil nama Kepala Madrasah & NIP secara dinamis dari Pengaturan aplikasi
-    const pengaturan = window.globalSettings || window.dataPengaturan || window.appSettings || {};
-    const namaKepsek =
-        pengaturan.kepalaMadrasah ||
-        pengaturan.namaKepalaMadrasah ||
-        pengaturan.kepsek ||
-        document.getElementById('set-kepsek')?.value ||
-        document.getElementById('set-kepala-madrasah')?.value ||
-        document.getElementById('pengaturan-kepsek')?.value ||
-        'Handayani Saputri, S.Pd.I, Gr.';
-    const nipKepsek =
-        pengaturan.nipKepsek ||
-        pengaturan.nipKepalaMadrasah ||
-        document.getElementById('set-nip-kepsek')?.value ||
-        document.getElementById('pengaturan-nip-kepsek')?.value ||
-        '-';
+    const alamatLengkap = [
+        data.Alamat_Peserta_Didik,
+        data.RT_RW ? `RT/RW ${data.RT_RW}` : '',
+        data.Desa_Kelurahan ? `Desa/Kel. ${data.Desa_Kelurahan}` : '',
+        data.Kecamatan ? `Kec. ${data.Kecamatan}` : '',
+        data.Kabupaten_Kota,
+        data.Provinsi,
+        bersihNomor(data.Kode_Pos)
+    ].filter(Boolean).join(', ') || '-';
 
     const html = `<!DOCTYPE html>
 <html lang="id">
 <head>
     <meta charset="UTF-8">
-    <title>Identitas Peserta Didik - ${_escIdentitas(data.Nama_Peserta_Didik)}</title>
+    <title>Formulir PMBM - ${_escIdentitas(data.Nama_Peserta_Didik)}</title>
     <style>
         @page {
             size: A4 portrait;
-            margin: 10mm 16mm;
+            margin: 8mm 14mm;
         }
         * { box-sizing: border-box; }
         body {
@@ -21865,8 +21855,8 @@ function cetakIdentitasSatu(data) {
             color: #000;
             margin: 0;
             padding: 0;
-            font-size: 11pt;
-            line-height: 1.3;
+            font-size: 9.8pt;
+            line-height: 1.22;
             background: #e2e8f0;
             -webkit-print-color-adjust: exact !important;
             print-color-adjust: exact !important;
@@ -21874,11 +21864,10 @@ function cetakIdentitasSatu(data) {
         .sheet {
             width: 210mm;
             height: 296mm;
-            margin: 10px auto;
-            padding: 12mm 16mm;
+            margin: 8px auto;
+            padding: 9mm 14mm;
             background-color: #fff;
-            /* Tanda air (watermark) diagonal berulang MI Miftahul Ulum Anggana */
-            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.065)' font-family='Times New Roman, serif' font-size='15' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>");
+            background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.05)' font-family='Times New Roman, serif' font-size='14' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>");
             background-repeat: repeat;
             box-shadow: 0 4px 16px rgba(0,0,0,0.12);
             display: flex;
@@ -21886,225 +21875,276 @@ function cetakIdentitasSatu(data) {
             overflow: hidden;
             position: relative;
         }
-        .kop {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            border-bottom: 3px double #000;
-            padding-bottom: 8px;
-            margin-bottom: 12px;
-            position: relative;
-            min-height: 25mm;
-        }
-        .kop img.logo-kiri,
-        .kop img.logo-kanan {
-            object-fit: contain;
-            position: absolute;
-            top: 50%;
-            transform: translateY(-50%);
-        }
-        .kop img.logo-kiri {
-            left: 0;
-            width: 24.5mm;
-            height: 24.5mm;
-        }
-        .kop img.logo-kanan {
-            right: 0;
-            width: 25mm;
-            height: 25.5mm;
-        }
-        .kop-text {
-            width: 100%;
-            text-align: center;
-            padding: 0 28mm;
-        }
-        .kop-text .l1 { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; margin: 0; line-height: 1.25; }
-        .kop-text .l2 { font-size: 13.5pt; font-weight: bold; text-transform: uppercase; margin: 2px 0; line-height: 1.2; }
-        .kop-text .l3 { font-size: 8.8pt; margin: 2px 0 0; line-height: 1.25; }
-        /* Watermark Logo Kemenag di Tengah Halaman (area poin 7–14) */
+        /* Watermark Logo Kemenag di tengah halaman */
         .watermark-kemenag {
             position: absolute;
-            top: 44%;
+            top: 50%;
             left: 50%;
             transform: translate(-50%, -50%);
-            width: 78mm;
-            height: 78mm;
+            width: 95mm;
+            height: 95mm;
             object-fit: contain;
-            opacity: 0.09;
-            z-index: 0;
+            opacity: 0.08;
             pointer-events: none;
+            z-index: 0;
         }
         .sheet > *:not(.watermark-kemenag) {
             position: relative;
             z-index: 1;
         }
-        .judul {
+        .kop {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            border-bottom: 3px double #000;
+            padding-bottom: 6px;
+            margin-bottom: 8px;
+            position: relative;
+            min-height: 22mm;
+        }
+        .kop img.logo-kiri {
+            object-fit: contain;
+            width: 20mm;
+            height: 20mm;
+            flex-shrink: 0;
+        }
+        .kop-text {
+            flex: 1;
             text-align: center;
-            font-size: 12.5pt;
+            padding: 0 10px;
+        }
+        .kop-text .l1 { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; margin: 0; line-height: 1.2; }
+        .kop-text .l2 { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 1px 0; line-height: 1.2; }
+        .kop-text .l3 { font-size: 8.5pt; margin: 1px 0 0; line-height: 1.2; }
+        /* Kotak Nomor Urut di sudut kanan atas kop */
+        .kotak-no-urut {
+            border: 1.5px solid #000;
+            padding: 4px 10px;
+            text-align: center;
+            min-width: 26mm;
+            flex-shrink: 0;
+            background: rgba(255,255,255,0.85);
+        }
+        .kotak-no-urut .lbl-no {
+            font-size: 7.5pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            border-bottom: 1px solid #000;
+            padding-bottom: 2px;
+            margin-bottom: 2px;
+        }
+        .kotak-no-urut .val-no {
+            font-size: 12pt;
+            font-weight: bold;
+            letter-spacing: 0.5px;
+        }
+        .judul-wrap {
+            text-align: center;
+            margin: 2px 0 6px;
+        }
+        .judul {
+            font-size: 11.5pt;
             font-weight: bold;
             text-transform: uppercase;
             text-decoration: underline;
-            margin: 6px 0 4px;
-            letter-spacing: 0.5px;
+            letter-spacing: 0.4px;
         }
         .sub-meta {
-            text-align: center;
+            font-size: 9pt;
+            margin-top: 2px;
+            color: #111;
+        }
+        .sec-title {
+            background: #e8f4f8;
+            border: 1px solid #555;
+            border-bottom: none;
+            font-weight: bold;
             font-size: 9.5pt;
-            margin-bottom: 10px;
-            color: #222;
+            text-transform: uppercase;
+            padding: 2.5px 7px;
+            margin-top: 6px;
         }
-        table.bio {
+        table.emis {
             width: 100%;
             border-collapse: collapse;
+            border: 1px solid #555;
+            font-size: 9.3pt;
         }
-        table.bio td {
-            padding: 1.8px 4px;
+        table.emis td {
+            padding: 2px 6px;
             vertical-align: top;
-            line-height: 1.24;
+            border-bottom: 1px solid #d4d4d4;
         }
-        table.bio {
-            width: 100%;
-            border-collapse: collapse;
+        table.emis tr:last-child td { border-bottom: none; }
+        table.emis td.lbl { width: 32%; font-weight: normal; color: #111; }
+        table.emis td.sep { width: 2%; text-align: center; }
+        table.emis td.val { width: 66%; font-weight: normal; }
+        .grid-2 {
+            display: flex;
+            gap: 8px;
+            margin-top: 6px;
         }
-        table.bio td {
-            padding: 2.2px 4px;
-            vertical-align: top;
-            line-height: 1.28;
-        }
-        table.bio td.no { width: 28px; }
-        table.bio td.lbl { width: 210px; }
-        table.bio td.sep { width: 12px; text-align: center; }
-        table.bio td.val { font-weight: normal; }
-        table.bio td.sub { padding-left: 16px; }
+        .grid-2 > div { flex: 1; }
+        .grid-2 .sec-title { margin-top: 0; }
+        .grid-2 table.emis td.lbl { width: 42%; }
+        .grid-2 table.emis td.val { width: 56%; }
         .ttd-wrap {
-            margin-top: 22px;
+            margin-top: 14px;
             display: flex;
             justify-content: space-between;
             align-items: flex-start;
-            padding: 0 10px;
+            padding: 0 12px;
             page-break-inside: avoid;
         }
         .foto-box {
-            width: 26mm;
-            height: 34mm;
+            width: 25mm;
+            height: 32mm;
             border: 1.5px solid #000;
             display: flex;
             align-items: center;
             justify-content: center;
             text-align: center;
-            font-size: 9.5pt;
-            margin-left: 60px;
-            margin-top: 6px;
+            font-size: 9pt;
+            margin-left: 24px;
+            margin-top: 4px;
         }
         .ttd-kanan {
-            width: 235px;
+            width: 225px;
             text-align: left;
-            font-size: 10.5pt;
+            font-size: 9.8pt;
             line-height: 1.3;
         }
         .ttd-nama {
-            margin-top: 52px;
-            font-weight: bold;
-            text-decoration: underline;
+            margin-top: 46px;
+            font-weight: normal;
+            letter-spacing: 0.5px;
         }
         .footer-info {
             margin-top: auto;
-            padding-top: 6px;
+            padding-top: 4px;
             border-top: 1px solid #ccc;
             display: flex;
             justify-content: space-between;
-            font-size: 8.5pt;
+            font-size: 8pt;
             color: #444;
         }
         @media print {
-            body {
-                background: #fff;
-                -webkit-print-color-adjust: exact !important;
-                print-color-adjust: exact !important;
-            }
+            body { background: #fff; }
             .sheet {
                 width: 100%;
-                height: 274mm;
+                height: 279mm;
                 margin: 0;
                 padding: 0;
                 box-shadow: none;
                 page-break-after: avoid;
-                /* Pastikan tanda air tetap tercetak di PDF */
-                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.065)' font-family='Times New Roman, serif' font-size='15' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>") !important;
+                background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.05)' font-family='Times New Roman, serif' font-size='14' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>") !important;
                 background-repeat: repeat !important;
-            }
-            .watermark-kemenag {
-                opacity: 0.09 !important;
             }
         }
     </style>
 </head>
 <body>
     <div class="sheet">
-        <!-- Logo Kemenag Watermark di Tengah Halaman -->
-        <img src="https://iili.io/nhwEXtQp.png"
-             onerror="this.style.display='none'"
-             class="watermark-kemenag"
-             alt="Watermark Kemenag">
+        <!-- Watermark Logo Kemenag (hanya di watermark, bukan di kop) -->
+        <img src="https://iili.io/nhwEXtQp.png" onerror="this.style.display='none'" class="watermark-kemenag" alt="Watermark Kemenag">
+
         <div class="kop">
-            <img src="https://iili.io/nhwEXtQp.png"
-                 onerror="this.style.display='none'"
-                 class="logo-kiri"
-                 alt="Logo Kemenag">
+            <img src="https://iili.io/BtQtIft.png" onerror="this.style.display='none'" class="logo-kiri" alt="Logo Madrasah">
             <div class="kop-text">
-                <p class="l1">Kementerian Agama Republik Indonesia</p>
+                <p class="l1">Yayasan Miftahul Ulum Anggana</p>
                 <p class="l2">MIS Miftahul Ulum Anggana</p>
                 <p class="l3">JL. Samarinda No. 194, Kecamatan Anggana, Kabupaten Kutai Kartanegara - Kalimantan Timur</p>
             </div>
-            <img src="https://iili.io/BtQtIft.png"
-                 onerror="this.style.display='none'"
-                 class="logo-kanan"
-                 alt="Logo Madrasah">
+            <div class="kotak-no-urut">
+                <div class="lbl-no">No. Urut</div>
+                <div class="val-no">${_escIdentitas(noUrutTampil)}</div>
+            </div>
         </div>
 
-        <div class="judul">Identitas Peserta Didik</div>
-        ${(noUrutTampil || tapelTampil) ? `<div class="sub-meta">No. Urut Formulir: <strong>${_escIdentitas(noUrutTampil || '-')}</strong> &nbsp;|&nbsp; Tahun Ajaran: <strong>${_escIdentitas(tapelTampil || '-')}</strong></div>` : ''}
+        <div class="judul-wrap">
+            <div class="judul">Formulir Penerimaan Murid Baru Madrasah (PMBM)</div>
+            <div class="sub-meta">Tahun Ajaran: <strong>${_escIdentitas(tapelTampil)}</strong></div>
+        </div>
 
-        <table class="bio">
-            <tr><td class="no">1.</td><td class="lbl">Nama Peserta Didik</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Peserta_Didik)}</strong></td></tr>
-            <tr><td class="no">2.</td><td class="lbl">NIK Siswa / No. KK</td><td class="sep">:</td><td class="val">${_escIdentitas(nikSiswaTampil || '-')} &nbsp;/&nbsp; ${_escIdentitas(noKkTampil || '-')}</td></tr>
-            <tr><td class="no">3.</td><td class="lbl">NISN</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NISN) || '-')}</td></tr>
-            <tr><td class="no">4.</td><td class="lbl">Tempat Tanggal Lahir</td><td class="sep">:</td><td class="val">${_escIdentitas(ttl)}</td></tr>
-            <tr><td class="no">5.</td><td class="lbl">Jenis Kelamin</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Jenis_Kelamin)}</td></tr>
-            <tr><td class="no">6.</td><td class="lbl">Agama</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Agama)}</td></tr>
-            <tr><td class="no">7.</td><td class="lbl">Status dalam Keluarga</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Dalam_Keluarga)}</td></tr>
-            <tr><td class="no">8.</td><td class="lbl">Anak ke</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Anak_Ke)}</td></tr>
-            <tr><td class="no">9.</td><td class="lbl">Alamat Peserta Didik</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Peserta_Didik)}</td></tr>
-            <tr><td class="no">10.</td><td class="lbl">Nomor Telepon Rumah/HP</td><td class="sep">:</td><td class="val">${_escIdentitas(noHpTampil)}</td></tr>
-            <tr><td class="no">11.</td><td class="lbl">Sekolah Asal</td><td class="sep">:</td><td class="val">${_escIdentitas(asalSekolahLengkap || '-')}</td></tr>
-            <tr><td class="no">12.</td><td class="lbl">Diterima di sekolah ini</td><td class="sep"></td><td class="val"></td></tr>
-            <tr><td class="no"></td><td class="lbl sub">a. Di kelas</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Diterima_Di_Kelas || 'I')}</td></tr>
-            <tr><td class="no"></td><td class="lbl sub">b. Pada tanggal</td><td class="sep">:</td><td class="val">${_escIdentitas(tglTerima)}</td></tr>
-            <tr><td class="no">13.</td><td class="lbl">Nama Orang Tua</td><td class="sep"></td><td class="val"></td></tr>
-            <tr><td class="no"></td><td class="lbl sub">a. Ayah</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Nama_Ayah)}</td></tr>
-            <tr><td class="no"></td><td class="lbl sub">b. Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Nama_Ibu)}</td></tr>
-            <tr><td class="no">14.</td><td class="lbl">Alamat Orang Tua</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Orang_Tua)}</td></tr>
-            <tr><td class="no">15.</td><td class="lbl">Pekerjaan Orang Tua</td><td class="sep"></td><td class="val"></td></tr>
-            <tr><td class="no"></td><td class="lbl sub">a. Ayah</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ayah)}${data.Status_Tempat_Tinggal_Ayah ? ` (${_escIdentitas(data.Status_Tempat_Tinggal_Ayah)})` : ''}</td></tr>
-            <tr><td class="no"></td><td class="lbl sub">b. Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ibu)}${data.Status_Tempat_Tinggal_Ibu ? ` (${_escIdentitas(data.Status_Tempat_Tinggal_Ibu)})` : ''}</td></tr>
-            <tr><td class="no">16.</td><td class="lbl">Nama Wali Siswa</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Nama_Wali)}</td></tr>
-            <tr><td class="no"></td><td class="lbl sub">Pekerjaan Wali</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Wali)}</td></tr>
-            <tr><td class="no"></td><td class="lbl sub">Alamat Wali Siswa</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Wali)}</td></tr>
+        <!-- A. DATA PESERTA DIDIK -->
+        <div class="sec-title">A. Identitas Peserta Didik</div>
+        <table class="emis">
+            <tr><td class="lbl">Nama Lengkap Peserta Didik</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Peserta_Didik || '-')}</strong></td></tr>
+            <tr><td class="lbl">Jenis Kelamin</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Jenis_Kelamin || '-')}</td></tr>
+            <tr><td class="lbl">NIK Siswa / No. Kartu Keluarga (KK)</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NIK_Siswa) || '-')} &nbsp;/&nbsp; ${_escIdentitas(bersihNomor(data.No_KK) || '-')}</td></tr>
+            <tr><td class="lbl">NISN / NIS Lokal</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NISN) || '-')} &nbsp;/&nbsp; ${_escIdentitas(bersihNomor(data.NIS) || '-')}</td></tr>
+            <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlSiswa)}</td></tr>
+            <tr><td class="lbl">Agama</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Agama || 'Islam')}</td></tr>
+            <tr><td class="lbl">Status dalam Keluarga</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Dalam_Keluarga || 'Anak Kandung')}</td></tr>
+            <tr><td class="lbl">Anak ke- / Jumlah Saudara</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Anak_Ke || '-')} dari ${_escIdentitas(data.Jumlah_Saudara ? (Number(data.Jumlah_Saudara) + 1) : '-')} bersaudara (${_escIdentitas(data.Jumlah_Saudara || '0')} saudara)</td></tr>
+            <tr><td class="lbl">Dibiayai Sekolah Oleh</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Dibiayai_Oleh || 'Orang Tua')}</td></tr>
+            <tr><td class="lbl">Status Tempat Tinggal Anak</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Tempat_Tinggal || '-')}</td></tr>
+            <tr><td class="lbl">Hobi / Cita-Cita</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Hobi || '-')} &nbsp;/&nbsp; ${_escIdentitas(data.Cita_Cita || '-')}</td></tr>
+            <tr><td class="lbl">Alamat Lengkap</td><td class="sep">:</td><td class="val">${_escIdentitas(alamatLengkap)}</td></tr>
+            <tr><td class="lbl">No. Telepon / HP Utama</td><td class="sep">:</td><td class="val">${_escIdentitas(fmtHp(data.No_Telp_HP))}</td></tr>
         </table>
 
+        <!-- B. ASAL SEKOLAH & TRANSPORTASI -->
+        <div class="sec-title">B. Asal Sekolah &amp; Jarak Tempuh</div>
+        <table class="emis">
+            <tr><td class="lbl">Asal Sekolah (TK / RA / PAUD)</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Sekolah_Asal || '-')} ${data.Status_Sekolah_Asal ? `(${_escIdentitas(data.Status_Sekolah_Asal)})` : ''}</td></tr>
+            <tr><td class="lbl">Alamat Sekolah Asal</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Sekolah_Asal || '-')}</td></tr>
+            <tr><td class="lbl">Jarak ke Madrasah / Transportasi</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Jarak_Ke_Madrasah || '-')} &nbsp;/&nbsp; ${_escIdentitas(data.Transportasi || '-')}</td></tr>
+        </table>
+
+        <!-- C. DATA ORANG TUA (AYAH & IBU BERDAMPINGAN) -->
+        <div class="grid-2">
+            <div>
+                <div class="sec-title">C. Data Ayah Kandung</div>
+                <table class="emis">
+                    <tr><td class="lbl">Nama Ayah</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Ayah || '-')}</strong></td></tr>
+                    <tr><td class="lbl">NIK Ayah</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NIK_Ayah) || '-')}</td></tr>
+                    <tr><td class="lbl">Status</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Ayah || 'Masih Hidup')}</td></tr>
+                    <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlAyah)}</td></tr>
+                    <tr><td class="lbl">Pendidikan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pendidikan_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">Pekerjaan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">Penghasilan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Penghasilan_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">Tempat Tinggal</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Tempat_Tinggal_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">No. HP / WA</td><td class="sep">:</td><td class="val">${_escIdentitas(fmtHp(data.No_HP_Ayah))}</td></tr>
+                </table>
+            </div>
+            <div>
+                <div class="sec-title">D. Data Ibu Kandung</div>
+                <table class="emis">
+                    <tr><td class="lbl">Nama Ibu</td><td class="sep">:</td><td class="val"><strong>${_escIdentitas(data.Nama_Ibu || '-')}</strong></td></tr>
+                    <tr><td class="lbl">NIK Ibu</td><td class="sep">:</td><td class="val">${_escIdentitas(bersihNomor(data.NIK_Ibu) || '-')}</td></tr>
+                    <tr><td class="lbl">Status</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Ibu || 'Masih Hidup')}</td></tr>
+                    <tr><td class="lbl">TTL</td><td class="sep">:</td><td class="val">${_escIdentitas(ttlIbu)}</td></tr>
+                    <tr><td class="lbl">Pendidikan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pendidikan_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">Pekerjaan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">Penghasilan</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Penghasilan_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">Tempat Tinggal</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Status_Tempat_Tinggal_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">No. HP / WA</td><td class="sep">:</td><td class="val">${_escIdentitas(fmtHp(data.No_HP_Ibu))}</td></tr>
+                </table>
+            </div>
+        </div>
+
+        <!-- E. DATA WALI (OPSIONAL) -->
+        <div class="sec-title">E. Data Wali Siswa (Diisi bila siswa tinggal bersama wali)</div>
+        <table class="emis">
+            <tr><td class="lbl">Nama Wali / NIK Wali</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Nama_Wali || '-')} &nbsp;/&nbsp; ${_escIdentitas(bersihNomor(data.NIK_Wali) || '-')}</td></tr>
+            <tr><td class="lbl">Pekerjaan / No. HP Wali</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Pekerjaan_Wali || '-')} &nbsp;/&nbsp; ${_escIdentitas(fmtHp(data.No_HP_Wali))}</td></tr>
+            <tr><td class="lbl">Alamat Wali</td><td class="sep">:</td><td class="val">${_escIdentitas(data.Alamat_Wali || '-')}</td></tr>
+        </table>
+
+        <!-- TANDA TANGAN ORANG TUA / WALI -->
         <div class="ttd-wrap">
             <div class="foto-box">Foto<br>3x4</div>
             <div class="ttd-kanan">
-                <div>Anggana, ${_escIdentitas(tglTerima)}</div>
-                <div>Kepala Madrasah</div>
-                <div class="ttd-nama">${_escIdentitas(namaKepsek)}</div>
-                <div>NIP. ${_escIdentitas(nipKepsek)}</div>
+                <div>Anggana, ${_escIdentitas(tglCetak)}</div>
+                <div>Orang Tua / Wali</div>
+                <div class="ttd-nama">...........................................</div>
             </div>
         </div>
 
         <div class="footer-info">
-            <span>${_escIdentitas(data.Nama_Peserta_Didik)} ${_escIdentitas(data.NISN)}</span>
-            <span>Halaman 1</span>
+            <span>${_escIdentitas(data.Nama_Peserta_Didik)} &bull; No. Urut: ${_escIdentitas(noUrutTampil)}</span>
+            <span>Formulir PMBM MI Miftahul Ulum Anggana</span>
         </div>
     </div>
 
