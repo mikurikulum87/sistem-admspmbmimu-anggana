@@ -599,6 +599,39 @@
         let currentStep = 1;
         const totalSteps = 4;
 
+        // Cek status buka/tutup formulir online saat halaman pertama kali dibuka
+        (function cekStatusFormOnline() {
+            function jalankanCek() {
+                if (!window.google || !google.script || !google.script.run) return;
+                google.script.run
+                    .withSuccessHandler(function (res) {
+                        if (res && res.buka === false) {
+                            const formEl = document.getElementById('form-publik-identitas');
+                            const progEl = document.getElementById('step-progress-bar')?.closest('.bg-white\\/90');
+                            if (formEl) formEl.classList.add('hidden');
+                            if (progEl) progEl.classList.add('hidden');
+
+                            Swal.fire({
+                                icon: 'info',
+                                title: 'Formulir Ditutup',
+                                html: '<p class="text-sm text-slate-600 leading-relaxed">Maaf, formulir online saat ini ditutup/belum dibuka oleh administrator.</p>',
+                                allowOutsideClick: false,
+                                allowEscapeKey: false,
+                                showConfirmButton: false,
+                                backdrop: 'rgba(8, 51, 68, 0.72)'
+                            });
+                        }
+                    })
+                    .withFailureHandler(function () { /* Abaikan jika koneksi gagal sementara */ })
+                    .getStatusFormIdentitasPublik();
+            }
+            if (document.readyState === 'loading') {
+                document.addEventListener('DOMContentLoaded', jalankanCek);
+            } else {
+                jalankanCek();
+            }
+        })();
+
         function keLangkah(step) {
             if (step < 1 || step > totalSteps) return;
             currentStep = step;

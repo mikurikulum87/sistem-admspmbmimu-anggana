@@ -1822,9 +1822,14 @@ body.print-mode-laporan .lap-nama-ttd {
                         class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold shadow-sm transition-all">
                     <i class="fab fa-whatsapp mr-1"></i> Kirim WhatsApp
                 </button>
+                <button type="button" id="btn-toggle-form-online" onclick="toggleStatusFormIdentitasOnline()"
+                        class="hidden px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all">
+                    <i class="fas fa-lock mr-1"></i> Tutup Formulir
+                </button>
             </div>
         </div>
     </div>
+</div>
 
     <!-- 3 Kartu Pantauan Ringkas -->
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-6">
@@ -21233,6 +21238,8 @@ if (!window._timerRefreshIdentitas) {
     window._timerRefreshIdentitas = setInterval(refreshIdentitasOtomatis, 30000);
 }
 
+
+
 /**
  * Memperbarui 3 kartu pantauan ringkas:
  * - Total Data Masuk (isb-stat-total)
@@ -21266,6 +21273,74 @@ function updateStatistikIdentitasSiswa() {
     if (elSinkronP) elSinkronP.textContent = countP.toLocaleString('id-ID');
 }
 
+let statusFormOnlineBuka = true;
+
+function cekDanTampilkanTombolFormOnline() {
+    const btn = document.getElementById('btn-toggle-form-online');
+    if (!btn) return;
+    const role = String(
+        (typeof currentUser !== 'undefined' && currentUser && currentUser.role) ||
+        localStorage.getItem('userRole') || ''
+    ).toLowerCase();
+
+    // Hanya tampilkan tombol untuk akun Administrator
+    const isAdmin = role.includes('admin');
+    if (!isAdmin) {
+        btn.classList.add('hidden');
+        return;
+    }
+
+    google.script.run
+        .withSuccessHandler(function (res) {
+            statusFormOnlineBuka = !(res && res.buka === false);
+            btn.classList.remove('hidden');
+            if (statusFormOnlineBuka) {
+                btn.className = 'px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold shadow-sm transition-all';
+                btn.innerHTML = '<i class="fas fa-lock mr-1"></i> Tutup Formulir';
+            } else {
+                btn.className = 'px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-sm transition-all';
+                btn.innerHTML = '<i class="fas fa-lock-open mr-1"></i> Buka Formulir';
+            }
+        })
+        .getStatusFormIdentitasPublik();
+}
+
+function toggleStatusFormIdentitasOnline() {
+    const token = (typeof currentToken !== 'undefined' && currentToken)
+        ? currentToken
+        : localStorage.getItem('sessionToken');
+    const targetBuka = !statusFormOnlineBuka;
+
+    Swal.fire({
+        title: targetBuka ? 'Buka Formulir Online?' : 'Tutup Formulir Online?',
+        text: targetBuka
+            ? 'Orang tua akan kembali dapat mengisi dan mengirim formulir pendaftaran.'
+            : 'Link formulir online akan menampilkan pesan bahwa formulir sedang ditutup.',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: targetBuka ? 'Ya, Buka' : 'Ya, Tutup',
+        cancelButtonText: 'Batal',
+        confirmButtonColor: targetBuka ? '#0891b2' : '#e11d48',
+        cancelButtonColor: '#64748b'
+    }).then(r => {
+        if (!r.isConfirmed) return;
+        google.script.run
+            .withSuccessHandler(function () {
+                cekDanTampilkanTombolFormOnline();
+                Swal.fire({
+                    icon: 'success',
+                    title: targetBuka ? 'Formulir Dibuka' : 'Formulir Ditutup',
+                    timer: 1500,
+                    showConfirmButton: false
+                });
+            })
+            .withFailureHandler(function (err) {
+                Swal.fire('Gagal', (err && err.message) ? err.message : 'Terjadi kesalahan.', 'error');
+            })
+            .setStatusFormIdentitasPublik(token, targetBuka);
+    });
+}
+
 /**
  * Render tabel & kartu pantauan (Utuh dari awal sampai akhir)
  */
@@ -21276,6 +21351,7 @@ function renderTableIdentitasSiswa() {
     }
 
     updateStatistikIdentitasSiswa();
+    cekDanTampilkanTombolFormOnline();
 
     const q = (document.getElementById('isb-search')?.value || '').toLowerCase().trim();
     const filterStatus = (document.getElementById('isb-filter-sumber')?.value || '').trim();
