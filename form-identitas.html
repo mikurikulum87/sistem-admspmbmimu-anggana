@@ -105,7 +105,7 @@
                 </button>
                 <button type="button" onclick="keLangkah(2)" id="step-tab-2" class="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all opacity-60">
                     <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-slate-200 text-slate-600">2</span>
-                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 leading-tight">Alamat &amp; Asal</span>
+                    <span class="text-[10px] sm:text-xs font-bold text-slate-500 leading-tight">Alamat Siswa &amp; Asal Sekolah</span>
                 </button>
                 <button type="button" onclick="keLangkah(3)" id="step-tab-3" class="flex flex-col items-center gap-1 p-1.5 rounded-xl transition-all opacity-60">
                     <span class="step-num w-7 h-7 rounded-full flex items-center justify-center text-xs font-black bg-slate-200 text-slate-600">3</span>
@@ -866,18 +866,34 @@
 
                 google.script.run
                     .withSuccessHandler(function (res) {
+                        // Simpan salinan data lengkap + No. Urut & Tahun Ajaran dari server untuk dicetak
+                        const dataCetak = Object.assign({}, payload, {
+                            No_Urut_Formulir: (res && res.noUrut) ? res.noUrut : '-',
+                            Tahun_Ajaran_Formulir: (res && res.tahunAjaran) ? res.tahunAjaran : ''
+                        });
+
                         document.getElementById('form-publik-identitas').reset();
                         toggleDetailAsalSekolah();
                         toggleAlamatOrtuSama();
                         toggleFormWali();
                         keLangkah(1);
+
                         Swal.fire({
                             icon: 'success',
                             title: 'Formulir Berhasil Terkirim!',
                             html: `<p class="text-sm text-slate-600">Terima kasih, data atas nama <strong>${(res && res.nama) ? res.nama : payload.Nama_Peserta_Didik}</strong> telah tersimpan.</p>
-                                   ${(res && res.noUrut) ? `<div class="mt-3 p-3 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-800 font-bold">No. Urut Formulir: <span class="text-base">${res.noUrut}</span> (${res.tahunAjaran || ''})</div>` : ''}`,
-                            confirmButtonText: 'Selesai',
-                            confirmButtonColor: '#059669'
+                                   ${(res && res.noUrut) ? `<div class="mt-3 p-3 rounded-xl bg-cyan-50 border border-cyan-200 text-xs text-cyan-800 font-bold">No. Urut Formulir: <span class="text-base">${res.noUrut}</span> (${res.tahunAjaran || ''})</div>` : ''}
+                                   <p class="text-[11px] text-slate-400 mt-3">Simpan atau cetak bukti formulir ini untuk keperluan daftar ulang.</p>`,
+                            showCancelButton: true,
+                            confirmButtonText: '<i class="fas fa-print mr-1.5"></i> Unduh / Cetak Formulir',
+                            cancelButtonText: 'Selesai',
+                            confirmButtonColor: '#0891b2',
+                            cancelButtonColor: '#059669',
+                            reverseButtons: true
+                        }).then(pop => {
+                            if (pop.isConfirmed) {
+                                cetakFormulirPublikA4(dataCetak);
+                            }
                         });
                     })
                     .withFailureHandler(function (err) {
@@ -889,6 +905,190 @@
                     })
                     .submitIdentitasSiswaBaruPublik(payload);
             });
+        }
+
+        /**
+         * Mencetak / menyimpan PDF A4 Formulir PMBM langsung dari halaman formulir online
+         */
+        function cetakFormulirPublikA4(data) {
+            if (!data) return;
+            const printWin = window.open('', '_blank');
+            if (!printWin) {
+                Swal.fire('Popup Diblokir', 'Mohon izinkan popup pada browser Anda untuk mengunduh/mencetak formulir.', 'warning');
+                return;
+            }
+
+            const esc = v => String(v ?? '')
+                .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;').replace(/'/g, '&#039;');
+            const bersihNomor = v => String(v || '').trim().replace(/^'+/, '');
+            const fmtHp = v => {
+                let hp = bersihNomor(v);
+                if (hp && !hp.startsWith('0') && !hp.startsWith('+')) hp = '0' + hp;
+                return hp || '-';
+            };
+
+            const ttlSiswa = [data.Tempat_Lahir, data.Tanggal_Lahir ? formatTanggalIndo(data.Tanggal_Lahir) : ''].filter(Boolean).join(', ') || '-';
+            const ttlAyah = [data.Tempat_Lahir_Ayah, data.Tanggal_Lahir_Ayah ? formatTanggalIndo(data.Tanggal_Lahir_Ayah) : ''].filter(Boolean).join(', ') || '-';
+            const ttlIbu = [data.Tempat_Lahir_Ibu, data.Tanggal_Lahir_Ibu ? formatTanggalIndo(data.Tanggal_Lahir_Ibu) : ''].filter(Boolean).join(', ') || '-';
+            const tglCetak = formatTanggalIndo(new Date().toISOString().slice(0, 10));
+            const noUrutTampil = bersihNomor(data.No_Urut_Formulir) || '-';
+            const tapelTampil = bersihNomor(data.Tahun_Ajaran_Formulir) || '-';
+
+            const alamatLengkap = [
+                data.Alamat_Peserta_Didik,
+                data.RT_RW ? `RT/RW ${data.RT_RW}` : '',
+                data.Desa_Kelurahan ? `Desa/Kel. ${data.Desa_Kelurahan}` : '',
+                data.Kecamatan ? `Kec. ${data.Kecamatan}` : '',
+                data.Kabupaten_Kota,
+                data.Provinsi,
+                bersihNomor(data.Kode_Pos)
+            ].filter(Boolean).join(', ') || '-';
+
+            const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Formulir PMBM - ${esc(data.Nama_Peserta_Didik)}</title>
+    <style>
+        @page { size: A4 portrait; margin: 8mm 14mm; }
+        * { box-sizing: border-box; }
+        body { font-family: "Times New Roman", Times, serif; color: #000; margin: 0; padding: 0; font-size: 9.8pt; line-height: 1.22; background: #e2e8f0; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+        .sheet { width: 210mm; height: 296mm; margin: 8px auto; padding: 9mm 14mm; background-color: #fff; background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='140'><text x='130' y='75' text-anchor='middle' transform='rotate(-25 130 75)' fill='rgba(0,0,0,0.05)' font-family='Times New Roman, serif' font-size='14' font-weight='bold'>MI Miftahul Ulum Anggana</text></svg>"); background-repeat: repeat; box-shadow: 0 4px 16px rgba(0,0,0,0.12); display: flex; flex-direction: column; overflow: hidden; position: relative; }
+        .watermark-kemenag { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); width: 95mm; height: 95mm; object-fit: contain; opacity: 0.08; pointer-events: none; z-index: 0; }
+        .sheet > *:not(.watermark-kemenag) { position: relative; z-index: 1; }
+        .kop { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 8px; min-height: 22mm; }
+        .kop img.logo-kiri { object-fit: contain; width: 20mm; height: 20mm; flex-shrink: 0; }
+        .kop-text { flex: 1; text-align: center; padding: 0 10px; }
+        .kop-text .l1 { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; margin: 0; }
+        .kop-text .l2 { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 1px 0; }
+        .kop-text .l3 { font-size: 8.5pt; margin: 1px 0 0; }
+        .kotak-no-urut { border: 1.5px solid #000; padding: 4px 10px; text-align: center; min-width: 26mm; flex-shrink: 0; background: rgba(255,255,255,0.85); }
+        .kotak-no-urut .lbl-no { font-size: 7.5pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 2px; }
+        .kotak-no-urut .val-no { font-size: 12pt; font-weight: bold; }
+        .judul-wrap { text-align: center; margin: 2px 0 6px; }
+        .judul { font-size: 11.5pt; font-weight: bold; text-transform: uppercase; text-decoration: underline; }
+        .sub-meta { font-size: 9pt; margin-top: 2px; }
+        .sec-title { background: #e8f4f8; border: 1px solid #555; border-bottom: none; font-weight: bold; font-size: 9.5pt; text-transform: uppercase; padding: 2.5px 7px; margin-top: 6px; }
+        table.emis { width: 100%; border-collapse: collapse; border: 1px solid #555; font-size: 9.3pt; }
+        table.emis td { padding: 2px 6px; vertical-align: top; border-bottom: 1px solid #d4d4d4; }
+        table.emis tr:last-child td { border-bottom: none; }
+        table.emis td.lbl { width: 32%; }
+        table.emis td.sep { width: 2%; text-align: center; }
+        table.emis td.val { width: 66%; }
+        .grid-2 { display: flex; gap: 8px; margin-top: 6px; }
+        .grid-2 > div { flex: 1; }
+        .grid-2 .sec-title { margin-top: 0; }
+        .grid-2 table.emis td.lbl { width: 42%; }
+        .grid-2 table.emis td.val { width: 56%; }
+        .ttd-wrap { margin-top: 14px; display: flex; justify-content: space-between; align-items: flex-start; padding: 0 12px; page-break-inside: avoid; }
+        .foto-box { width: 25mm; height: 32mm; border: 1.5px solid #000; display: flex; align-items: center; justify-content: center; text-align: center; font-size: 9pt; margin-left: 24px; margin-top: 4px; }
+        .ttd-kanan { width: 225px; text-align: left; font-size: 9.8pt; line-height: 1.3; }
+        .ttd-nama { margin-top: 46px; }
+        .footer-info { margin-top: auto; padding-top: 4px; border-top: 1px solid #ccc; display: flex; justify-content: space-between; font-size: 8pt; color: #444; }
+        @media print { body { background: #fff; } .sheet { width: 100%; height: 279mm; margin: 0; padding: 0; box-shadow: none; } }
+    </style>
+</head>
+<body>
+    <div class="sheet">
+        <img src="https://iili.io/9UVmJ3Ad.png" onerror="this.style.display='none'" class="watermark-kemenag" alt="Watermark Kemenag">
+        <div class="kop">
+            <img src="https://iili.io/BtQtIft.png" onerror="this.style.display='none'" class="logo-kiri" alt="Logo Madrasah">
+            <div class="kop-text">
+                <p class="l1">Yayasan Miftahul Ulum Anggana</p>
+                <p class="l2">MIS Miftahul Ulum Anggana</p>
+                <p class="l3">JL. Samarinda No. 194, Kecamatan Anggana, Kabupaten Kutai Kartanegara - Kalimantan Timur</p>
+            </div>
+            <div class="kotak-no-urut">
+                <div class="lbl-no">No. Urut</div>
+                <div class="val-no">${esc(noUrutTampil)}</div>
+            </div>
+        </div>
+        <div class="judul-wrap">
+            <div class="judul">Formulir Penerimaan Murid Baru Madrasah (PMBM)</div>
+            <div class="sub-meta">Tahun Ajaran: <strong>${esc(tapelTampil)}</strong></div>
+        </div>
+        <div class="sec-title">A. Identitas Peserta Didik</div>
+        <table class="emis">
+            <tr><td class="lbl">Nomor Induk Siswa Nasional (NISN)*</td><td class="sep">:</td><td class="val">${esc(bersihNomor(data.NISN) || '-')}</td></tr>
+            <tr><td class="lbl">Nomor Kartu Keluarga ( KK )*</td><td class="sep">:</td><td class="val">${esc(bersihNomor(data.No_KK) || '-')}</td></tr>
+            <tr><td class="lbl">Nomor Induk Kependudukan ( NIK )*</td><td class="sep">:</td><td class="val">${esc(bersihNomor(data.NIK_Siswa) || '-')}</td></tr>
+            <tr><td class="lbl">Nama Lengkap Siswa*</td><td class="sep">:</td><td class="val"><strong>${esc(data.Nama_Peserta_Didik || '-')}</strong></td></tr>
+            <tr><td class="lbl">Jenis Kelamin</td><td class="sep">:</td><td class="val">${esc(data.Jenis_Kelamin || '-')}</td></tr>
+            <tr><td class="lbl">Tempat / Tgl Lahir</td><td class="sep">:</td><td class="val">${esc(ttlSiswa)}</td></tr>
+            <tr><td class="lbl">Anak Ke/Jumlah Saudara</td><td class="sep">:</td><td class="val">${esc(data.Anak_Ke || '-')} / ${esc(data.Jumlah_Saudara || '-')} Saudara</td></tr>
+            <tr><td class="lbl">Hobi Anak</td><td class="sep">:</td><td class="val">${esc(data.Hobi || '-')}</td></tr>
+            <tr><td class="lbl">Cita - Cita Anak</td><td class="sep">:</td><td class="val">${esc(data.Cita_Cita || '-')}</td></tr>
+            <tr><td class="lbl">Alamat lengkap Orang Tua</td><td class="sep">:</td><td class="val">${esc(alamatLengkap)}</td></tr>
+            <tr><td class="lbl">Dibiayai sekolah oleh</td><td class="sep">:</td><td class="val">${esc(data.Dibiayai_Oleh || 'Orang Tua')}</td></tr>
+            <tr><td class="lbl">Status tempat tinggal anak</td><td class="sep">:</td><td class="val">${esc(data.Status_Tempat_Tinggal || '-')}</td></tr>
+            <tr><td class="lbl">Jarak rumah siswa ke Madrasah</td><td class="sep">:</td><td class="val">${esc(data.Jarak_Ke_Madrasah || '-')}</td></tr>
+            <tr><td class="lbl">Transportasi dari rumah ke Madrasah</td><td class="sep">:</td><td class="val">${esc(data.Transportasi || '-')}</td></tr>
+        </table>
+        <div class="sec-title">B. Data Asal Sekolah</div>
+        <table class="emis">
+            <tr><td class="lbl">Asal Sekolah</td><td class="sep">:</td><td class="val">${esc(data.Sekolah_Asal || '-')}</td></tr>
+            <tr><td class="lbl">Alamat Sekolah Asal</td><td class="sep">:</td><td class="val">${esc(data.Alamat_Sekolah_Asal || '-')}</td></tr>
+            <tr><td class="lbl">Status Sekolah</td><td class="sep">:</td><td class="val">${esc(data.Status_Sekolah_Asal || '-')}</td></tr>
+        </table>
+        <div class="grid-2">
+            <div>
+                <div class="sec-title">C. Data Ayah Kandung</div>
+                <table class="emis">
+                    <tr><td class="lbl">Nama Ayah</td><td class="sep">:</td><td class="val"><strong>${esc(data.Nama_Ayah || '-')}</strong></td></tr>
+                    <tr><td class="lbl">NIK Ayah</td><td class="sep">:</td><td class="val">${esc(bersihNomor(data.NIK_Ayah) || '-')}</td></tr>
+                    <tr><td class="lbl">Status</td><td class="sep">:</td><td class="val">${esc(data.Status_Ayah || 'Masih Hidup')}</td></tr>
+                    <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td class="val">${esc(ttlAyah)}</td></tr>
+                    <tr><td class="lbl">Pendidikan</td><td class="sep">:</td><td class="val">${esc(data.Pendidikan_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">Pekerjaan</td><td class="sep">:</td><td class="val">${esc(data.Pekerjaan_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">Penghasilan</td><td class="sep">:</td><td class="val">${esc(data.Penghasilan_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">Tempat Tinggal</td><td class="sep">:</td><td class="val">${esc(data.Status_Tempat_Tinggal_Ayah || '-')}</td></tr>
+                    <tr><td class="lbl">No. HP / WA</td><td class="sep">:</td><td class="val">${esc(fmtHp(data.No_HP_Ayah))}</td></tr>
+                </table>
+            </div>
+            <div>
+                <div class="sec-title">D. Data Ibu Kandung</div>
+                <table class="emis">
+                    <tr><td class="lbl">Nama Ibu</td><td class="sep">:</td><td class="val"><strong>${esc(data.Nama_Ibu || '-')}</strong></td></tr>
+                    <tr><td class="lbl">NIK Ibu</td><td class="sep">:</td><td class="val">${esc(bersihNomor(data.NIK_Ibu) || '-')}</td></tr>
+                    <tr><td class="lbl">Status</td><td class="sep">:</td><td class="val">${esc(data.Status_Ibu || 'Masih Hidup')}</td></tr>
+                    <tr><td class="lbl">Tempat, Tanggal Lahir</td><td class="sep">:</td><td class="val">${esc(ttlIbu)}</td></tr>
+                    <tr><td class="lbl">Pendidikan</td><td class="sep">:</td><td class="val">${esc(data.Pendidikan_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">Pekerjaan</td><td class="sep">:</td><td class="val">${esc(data.Pekerjaan_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">Penghasilan</td><td class="sep">:</td><td class="val">${esc(data.Penghasilan_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">Tempat Tinggal</td><td class="sep">:</td><td class="val">${esc(data.Status_Tempat_Tinggal_Ibu || '-')}</td></tr>
+                    <tr><td class="lbl">No. HP / WA</td><td class="sep">:</td><td class="val">${esc(fmtHp(data.No_HP_Ibu))}</td></tr>
+                </table>
+            </div>
+        </div>
+        <div class="sec-title">E. Data Wali Siswa (Diisi bila siswa tinggal bersama wali)</div>
+        <table class="emis">
+            <tr><td class="lbl">Nama Wali / NIK Wali</td><td class="sep">:</td><td class="val">${esc(data.Nama_Wali || '-')} &nbsp;/&nbsp; ${esc(bersihNomor(data.NIK_Wali) || '-')}</td></tr>
+            <tr><td class="lbl">Pekerjaan / No. HP Wali</td><td class="sep">:</td><td class="val">${esc(data.Pekerjaan_Wali || '-')} &nbsp;/&nbsp; ${esc(fmtHp(data.No_HP_Wali))}</td></tr>
+            <tr><td class="lbl">Alamat Wali</td><td class="sep">:</td><td class="val">${esc(data.Alamat_Wali || '-')}</td></tr>
+        </table>
+        <div class="ttd-wrap">
+            <div class="foto-box">Foto<br>3x4</div>
+            <div class="ttd-kanan">
+                <div>Anggana, ${esc(tglCetak)}</div>
+                <div>Orang Tua / Wali</div>
+                <div class="ttd-nama">...........................................</div>
+            </div>
+        </div>
+        <div class="footer-info">
+            <span>${esc(data.Nama_Peserta_Didik)} &bull; No. Urut: ${esc(noUrutTampil)}</span>
+            <span>Formulir PMBM MI Miftahul Ulum Anggana</span>
+        </div>
+    </div>
+    <script>
+        window.onload = function () { setTimeout(function () { window.focus(); window.print(); }, 300); };
+    ${'<'}/script>
+</body>
+</html>`;
+
+            printWin.document.open();
+            printWin.document.write(html);
+            printWin.document.close();
         }
     </script>
 </body>
