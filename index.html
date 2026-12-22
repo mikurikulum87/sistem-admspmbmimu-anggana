@@ -21277,17 +21277,28 @@ let statusFormOnlineBuka = true;
 function cekDanTampilkanTombolFormOnline() {
     const btn = document.getElementById('btn-toggle-form-online');
     if (!btn) return;
+
+    // Cek role dari berbagai kemungkinan penyimpanan sesi login
     const role = String(
-        (typeof currentUser !== 'undefined' && currentUser && currentUser.role) ||
-        localStorage.getItem('userRole') || ''
+        (typeof currentUser !== 'undefined' && currentUser && (currentUser.role || currentUser.jabatan || currentUser.level)) ||
+        (typeof userData !== 'undefined' && userData && (userData.role || userData.jabatan)) ||
+        localStorage.getItem('userRole') ||
+        sessionStorage.getItem('userRole') ||
+        document.getElementById('sidebar-user-role')?.textContent ||
+        ''
     ).toLowerCase();
 
-    // Hanya tampilkan tombol untuk akun Administrator
-    const isAdmin = role.includes('admin');
+    // Cek juga dari teks profil sidebar jika berisi "administrator"
+    const teksProfil = (document.querySelector('#sidebar')?.textContent || '').toLowerCase();
+    const isAdmin = role.includes('admin') || (!role && teksProfil.includes('administrator'));
+
     if (!isAdmin) {
         btn.classList.add('hidden');
         return;
     }
+
+    // Tampilkan tombol segera agar tidak menunggu respons server terlalu lama
+    btn.classList.remove('hidden');
 
     google.script.run
         .withSuccessHandler(function (res) {
@@ -21300,6 +21311,9 @@ function cekDanTampilkanTombolFormOnline() {
                 btn.className = 'px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold shadow-sm transition-all';
                 btn.innerHTML = '<i class="fas fa-lock-open mr-1"></i> Buka Formulir';
             }
+        })
+        .withFailureHandler(function (err) {
+            console.warn('Gagal cek status form online:', err);
         })
         .getStatusFormIdentitasPublik();
 }
