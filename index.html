@@ -4052,8 +4052,8 @@ body.print-mode-laporan .lap-nama-ttd {
             </button>
         </div>
 
-        <!-- Isi Form -->
-        <form id="form-identitas-siswa" autocomplete="off" onsubmit="submitIdentitasManual(event)" class="p-6 overflow-y-auto flex-1 space-y-6">
+        <!-- Isi Form (tanpa native submit agar Chrome tidak memunculkan pop-up "Save address?") -->
+        <div id="form-identitas-siswa" class="p-6 overflow-y-auto flex-1 space-y-6">
             <input type="hidden" id="isb-ID_Pendaftar">
 
             <!-- BAGIAN 1: DATA PESERTA DIDIK -->
@@ -4129,15 +4129,35 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Status Tempat Tinggal Anak</label>
-                        <input type="text" id="isb-Status_Tempat_Tinggal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <select id="isb-Status_Tempat_Tinggal" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="Tinggal dengan Orang Tua">Tinggal dengan Orang Tua</option>
+                            <option value="Tinggal dengan Kerabat/Wali">Tinggal dengan Kerabat/Wali</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Hobi</label>
-                        <input type="text" id="isb-Hobi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <select id="isb-Hobi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Hobi --</option>
+                            <option value="Olahraga">Olahraga</option>
+                            <option value="Kesenian">Kesenian</option>
+                            <option value="Membaca">Membaca</option>
+                            <option value="Menulis">Menulis</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Cita-Cita</label>
-                        <input type="text" id="isb-Cita_Cita" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <select id="isb-Cita_Cita" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Cita-Cita --</option>
+                            <option value="PNS">PNS</option>
+                            <option value="TNI/POLRI">TNI/POLRI</option>
+                            <option value="Guru/Dosen">Guru/Dosen</option>
+                            <option value="Seniman">Seniman</option>
+                            <option value="Dokter">Dokter</option>
+                            <option value="Pengusaha">Pengusaha</option>
+                            <option value="Lainnya">Lainnya</option>
+                        </select>
                     </div>
                 </div>
             </div>
@@ -4199,11 +4219,23 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Jarak ke Madrasah</label>
-                        <input type="text" id="isb-Jarak_Ke_Madrasah" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <select id="isb-Jarak_Ke_Madrasah" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Jarak --</option>
+                            <option value="Kurang dari 5 km">Kurang dari 5 km</option>
+                            <option value="Antara 5 - 10 km">Antara 5 - 10 km</option>
+                            <option value="Antara 11 - 20 km">Antara 11 - 20 km</option>
+                            <option value="Antara 21 - 30 km">Antara 21 - 30 km</option>
+                            <option value="Lebih dari 30 km">Lebih dari 30 km</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Transportasi</label>
-                        <input type="text" id="isb-Transportasi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm focus:ring-2 focus:ring-cyan-500 outline-none">
+                        <select id="isb-Transportasi" class="w-full border border-slate-200 rounded-xl px-3.5 py-2 text-sm bg-white focus:ring-2 focus:ring-cyan-500 outline-none">
+                            <option value="">-- Pilih Transportasi --</option>
+                            <option value="Jalan Kaki">Jalan Kaki</option>
+                            <option value="Sepeda">Sepeda</option>
+                            <option value="Antar Jemput">Antar Jemput</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Diterima di Kelas (Internal)</label>
@@ -4236,7 +4268,11 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Status Ayah</label>
-                        <input type="text" id="isb-Status_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Status_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="Masih Hidup">Masih Hidup</option>
+                            <option value="Meninggal">Meninggal</option>
+                            <option value="Tidak Diketahui">Tidak Diketahui</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">No. HP Ayah</label>
@@ -4252,7 +4288,11 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Pendidikan Ayah</label>
-                        <input type="text" id="isb-Pendidikan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Pendidikan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option>Tidak Sekolah</option><option>SD / MI</option><option>SMP / MTs</option>
+                            <option>SMA / MA / SMK</option><option>D1 / D2 / D3</option><option>S1 / D4</option><option>S2</option><option>S3</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Pekerjaan Ayah</label>
@@ -4260,11 +4300,23 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Penghasilan Ayah</label>
-                        <input type="text" id="isb-Penghasilan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Penghasilan_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option>Kurang dari Rp 500.000</option><option>Rp 500.000 - Rp 1.000.000</option>
+                            <option>Rp 1.000.000 - Rp 2.000.000</option><option>Rp 2.000.000 - Rp 3.000.000</option>
+                            <option>Rp 3.000.000 - Rp 5.000.000</option><option>Lebih dari Rp 5.000.000</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Status Tempat Tinggal Ayah</label>
-                        <input type="text" id="isb-Status_Tempat_Tinggal_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Status_Tempat_Tinggal_Ayah" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option value="Milik Sendiri">Milik Sendiri</option>
+                            <option value="Rumah Orang Tua">Rumah Orang Tua</option>
+                            <option value="Rumah Kerabat">Rumah Kerabat</option>
+                            <option value="Rumah Dinas">Rumah Dinas</option>
+                            <option value="Sewa/Kontrak">Sewa/Kontrak</option>
+                        </select>
                     </div>
                 </div>
 
@@ -4281,7 +4333,11 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Status Ibu</label>
-                        <input type="text" id="isb-Status_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Status_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="Masih Hidup">Masih Hidup</option>
+                            <option value="Meninggal">Meninggal</option>
+                            <option value="Tidak Diketahui">Tidak Diketahui</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">No. HP Ibu</label>
@@ -4297,7 +4353,11 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Pendidikan Ibu</label>
-                        <input type="text" id="isb-Pendidikan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Pendidikan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option>Tidak Sekolah</option><option>SD / MI</option><option>SMP / MTs</option>
+                            <option>SMA / MA / SMK</option><option>D1 / D2 / D3</option><option>S1 / D4</option><option>S2</option><option>S3</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Pekerjaan Ibu</label>
@@ -4305,11 +4365,24 @@ body.print-mode-laporan .lap-nama-ttd {
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Penghasilan Ibu</label>
-                        <input type="text" id="isb-Penghasilan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Penghasilan_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option>Tidak Berpenghasilan</option>
+                            <option>Kurang dari Rp 500.000</option><option>Rp 500.000 - Rp 1.000.000</option>
+                            <option>Rp 1.000.000 - Rp 2.000.000</option><option>Rp 2.000.000 - Rp 3.000.000</option>
+                            <option>Rp 3.000.000 - Rp 5.000.000</option><option>Lebih dari Rp 5.000.000</option>
+                        </select>
                     </div>
                     <div>
                         <label class="block text-xs font-bold text-slate-600 mb-1">Status Tempat Tinggal Ibu</label>
-                        <input type="text" id="isb-Status_Tempat_Tinggal_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                        <select id="isb-Status_Tempat_Tinggal_Ibu" class="w-full bg-white border border-slate-200 rounded-xl px-3.5 py-2 text-sm outline-none">
+                            <option value="">-- Pilih --</option>
+                            <option value="Milik Sendiri">Milik Sendiri</option>
+                            <option value="Rumah Orang Tua">Rumah Orang Tua</option>
+                            <option value="Rumah Kerabat">Rumah Kerabat</option>
+                            <option value="Rumah Dinas">Rumah Dinas</option>
+                            <option value="Sewa/Kontrak">Sewa/Kontrak</option>
+                        </select>
                     </div>
                 </div>
 
@@ -4352,11 +4425,11 @@ body.print-mode-laporan .lap-nama-ttd {
 
             <div class="flex justify-end gap-2.5 pt-4 border-t border-slate-100">
                 <button type="button" onclick="closeModalIdentitas()" class="px-5 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-sm">Batal</button>
-                <button type="submit" id="btn-save-isb" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white font-bold text-sm shadow-md">
+                <button type="button" id="btn-save-isb" onclick="submitIdentitasManual(event)" class="px-6 py-2.5 rounded-xl bg-gradient-to-r from-cyan-600 to-sky-600 hover:from-cyan-700 hover:to-sky-700 text-white font-bold text-sm shadow-md">
                     <i class="fas fa-save mr-1.5"></i> Simpan Perubahan
                 </button>
             </div>
-        </form>
+        </div>
     </div>
 </div>
 
@@ -21296,7 +21369,7 @@ const _isbFields = [
 
 function openModalIdentitas(data = null) {
     const form = document.getElementById('form-identitas-siswa');
-    if (form) form.reset();
+    if (form && typeof form.reset === 'function') form.reset();
 
     document.getElementById('modal-isb-title').textContent = data
         ? 'Edit Identitas Murid Baru'
@@ -21309,6 +21382,16 @@ function openModalIdentitas(data = null) {
         // Pastikan input tanggal selalu berformat YYYY-MM-DD (buang jam 00:00:00)
         if (el.type === 'date' && val) {
             val = val.trim().slice(0, 10);
+        }
+        // Jika elemen adalah <select> dan nilai dari form online (misal "Lainnya") belum ada di option, tambahkan sementara
+        if (el.tagName === 'SELECT' && val) {
+            const adaOpsi = Array.from(el.options).some(opt => opt.value === val || opt.text === val);
+            if (!adaOpsi) {
+                const optBaru = document.createElement('option');
+                optBaru.value = val;
+                optBaru.textContent = val;
+                el.appendChild(optBaru);
+            }
         }
         if (val) {
             el.value = val;
@@ -21332,7 +21415,7 @@ function closeModalIdentitas() {
 }
 
 function submitIdentitasManual(e) {
-    e.preventDefault();
+    if (e && typeof e.preventDefault === 'function') e.preventDefault();
     const payload = {};
     _isbFields.forEach(key => {
         const el = document.getElementById('isb-' + key);
@@ -22071,7 +22154,7 @@ function cetakIdentitasSatu(data) {
 <body>
     <div class="sheet">
         <!-- Watermark Logo Kemenag (hanya di watermark, bukan di kop) -->
-        <img src="https://iili.io/nhwEXtQp.png" onerror="this.style.display='none'" class="watermark-kemenag" alt="Watermark Kemenag">
+        <img src="https://iili.io/nhwEXtQ.png" onerror="this.style.display='none'" class="watermark-kemenag" alt="Watermark Kemenag">
 
         <div class="kop">
             <img src="https://iili.io/BtQtIft.png" onerror="this.style.display='none'" class="logo-kiri" alt="Logo Madrasah">
