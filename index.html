@@ -21592,6 +21592,120 @@ function submitIdentitasManual(e) {
         .saveIdentitasSiswaBaru(token, payload);
 }
 
+// ============================================================================
+// NOTIFIKASI TOAST REAL-TIME SETIAP ADA DATA FORMULIR ONLINE MASUK
+// ============================================================================
+
+let _idPendaftarTerpantau = new Set();
+let _pantauAwalSelesai = false;
+let _intervalPantauFormOnline = null;
+
+/**
+ * Menampilkan toast elegan untuk setiap pendaftar online baru yang masuk
+ */
+function tampilkanToastPendaftarBaru(siswa) {
+    if (!siswa || typeof Swal === 'undefined') return;
+
+    const nama = String(siswa.Nama_Peserta_Didik || '-').trim();
+    const asalRaw = String(siswa.Sekolah_Asal || '').trim();
+    const asalSekolah = asalRaw ? asalRaw : 'Belum Pernah Bersekolah';
+    const umur = (typeof hitungUmurSiswa === 'function')
+        ? hitungUmurSiswa(siswa.Tanggal_Lahir)
+        : '-';
+
+    Swal.fire({
+        toast: true,
+        position: 'top-end',
+        showConfirmButton: false,
+        showCloseButton: true,
+        timer: 6500,
+        timerProgressBar: true,
+        background: '#ffffff',
+        icon: 'info',
+        iconColor: '#0891b2',
+        title: `<span class="text-xs font-black uppercase tracking-wider text-cyan-700">Pendaftar Baru Mengirim Formulir</span>`,
+        html: `
+            <div class="text-left text-xs text-slate-600 mt-1 space-y-0.5 leading-snug">
+                <div class="font-black text-slate-800 text-sm">${nama}</div>
+                <div><i class="fas fa-school text-cyan-500 w-4"></i> ${asalSekolah}</div>
+                <div><i class="fas fa-birthday-cake text-cyan-500 w-4"></i> Umur: <strong class="text-slate-700">${umur}</strong></div>
+            </div>
+        `,
+        didOpen: (toast) => {
+            toast.addEventListener('mouseenter', Swal.stopTimer);
+            toast.addEventListener('mouseleave', Swal.resumeTimer);
+        }
+    });
+}
+
+/**
+ * Mengecek apakah ada ID_Pendaftar baru (sumber Online) dari server
+ */
+function cekPendaftarOnlineBaru() {
+    const token = (typeof currentToken !== 'undefined' && currentToken)
+        ? currentToken
+        : localStorage.getItem('sessionToken');
+    if (!token || !window.google || !google.script || !google.script.run) return;
+
+    google.script.run
+        .withSuccessHandler(function (list) {
+            if (!Array.isArray(list)) return;
+
+            // Saat pertama kali dijalankan, catat semua ID lama agar tidak memunculkan toast untuk data lama
+            if (!_pantauAwalSelesai) {
+                list.forEach(item => {
+                    if (item && item.ID_Pendaftar) _idPendaftarTerpantau.add(String(item.ID_Pendaftar));
+                });
+                _pantauAwalSelesai = true;
+                return;
+            }
+
+            // Cari data baru yang belum ada di daftar pantauan
+            const pendaftarBaru = list.filter(item => {
+                const id = String(item && item.ID_Pendaftar || '');
+                return id && !_idPendaftarTerpantau.has(id);
+            });
+
+            if (pendaftarBaru.length > 0) {
+                pendaftarBaru.forEach(item => {
+                    _idPendaftarTerpantau.add(String(item.ID_Pendaftar));
+                    // Tampilkan toast untuk pendaftar baru dari formulir online
+                    if (String(item.Sumber || '').toLowerCase() === 'online') {
+                        tampilkanToastPendaftarBaru(item);
+                    }
+                });
+
+                // Perbarui data & tabel jika sedang terbuka
+                globalDataIdentitas = list;
+                if (typeof renderTableIdentitasSiswa === 'function') {
+                    renderTableIdentitasSiswa();
+                }
+            }
+        })
+        .withFailureHandler(function () {
+            // Abaikan error koneksi sementara agar tidak mengganggu pengguna
+        })
+        .getIdentitasSiswaBaru(token);
+}
+
+/**
+ * Memulai pemantauan otomatis setiap 20 detik setelah halaman admin siap
+ */
+function mulaiPantauFormOnline() {
+    if (_intervalPantauFormOnline) return;
+    // Ambil baseline awal
+    setTimeout(cekPendaftarOnlineBaru, 3000);
+    // Cek berkala setiap 20 detik
+    _intervalPantauFormOnline = setInterval(cekPendaftarOnlineBaru, 20000);
+}
+
+// Jalankan pemantauan otomatis saat halaman dimuat
+if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', mulaiPantauFormOnline);
+} else {
+    mulaiPantauFormOnline();
+}
+
 function hapusIdentitas(idPendaftar) {
     if (typeof Swal === 'undefined') return;
     Swal.fire({
