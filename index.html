@@ -10666,9 +10666,6 @@ function closeModal(id) {
 
 
 
-
-
-
 // ==========================================
 // RESET FORM POS INDIVIDU SETELAH KWITANSI DITUTUP
 // ==========================================
@@ -12010,11 +12007,10 @@ function renderItemTarifPOS() {
 }
 
 
-
-
 /**
  * Memuat transaksi Uang Gedung yang dibatalkan
  * dan belum memiliki transaksi pengganti.
+ * Otomatis ditampilkan dalam jendela pop-up (SweetAlert2).
  */
 function muatPembatalanBelumDiganti(idSiswa) {
     const box = document.getElementById('box-transaksi-pengganti');
@@ -12022,7 +12018,7 @@ function muatPembatalanBelumDiganti(idSiswa) {
 
     if (!box || !select) return;
 
-    // Kosongkan pilihan sebelumnya.
+    // Kosongkan pilihan sebelumnya & pastikan kotak tetap tersembunyi di halaman utama
     select.innerHTML = '<option value="">Tidak — Pembayaran Biasa</option>';
     select.value = '';
     box.classList.add('hidden');
@@ -12042,6 +12038,9 @@ function muatPembatalanBelumDiganti(idSiswa) {
                 return;
             }
 
+            // Tetap isi <select> tersembunyi agar proses submit ke server tetap 100% sama
+            const opsiPopup = { '': 'Tidak — Pembayaran Biasa' };
+
             data.forEach(function(item) {
                 const option = document.createElement('option');
                 option.value = item.ID_Transaksi;
@@ -12050,17 +12049,52 @@ function muatPembatalanBelumDiganti(idSiswa) {
                     ? new Date(item.Tanggal_Pembatalan).toLocaleDateString('id-ID')
                     : '-';
 
-                option.textContent =
+                const labelText =
                     item.ID_Transaksi +
                     ' | ' + tanggal +
                     ' | ' + formatRp(item.Nominal_Dibatalkan) +
-                    ' | Alasan: ' + item.Alasan_Pembatalan;
+                    ' | Alasan: ' + (item.Alasan_Pembatalan || '-');
 
+                option.textContent = labelText;
                 select.appendChild(option);
+                opsiPopup[item.ID_Transaksi] = labelText;
             });
 
-            // Tampilkan kotak jika ditemukan pembatalan.
-            box.classList.remove('hidden');
+            // Tampilkan jendela pop-up otomatis (tanpa menampilkan kotak di halaman)
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'warning',
+                    title: 'Ada Transaksi Dibatalkan',
+                    html: `
+                        <p class="text-xs text-slate-600 leading-relaxed text-left">
+                            Siswa ini memiliki transaksi Uang Gedung yang <strong>dibatalkan</strong>
+                            dan belum memiliki pembayaran pengganti. Pilih transaksi jika pembayaran
+                            baru ini dimaksudkan untuk menggantikannya.
+                        </p>
+                    `,
+                    input: 'select',
+                    inputOptions: opsiPopup,
+                    inputValue: '',
+                    showCancelButton: true,
+                    confirmButtonText: '<i class="fas fa-check mr-1"></i> Simpan Pilihan',
+                    cancelButtonText: 'Pembayaran Biasa',
+                    confirmButtonColor: '#d97706',
+                    cancelButtonColor: '#64748b',
+                    allowOutsideClick: false
+                }).then(function(result) {
+                    if (result.isConfirmed) {
+                        select.value = result.value || '';
+                    } else {
+                        select.value = '';
+                    }
+                    if (typeof hitungGrandTotal === 'function') {
+                        hitungGrandTotal();
+                    }
+                });
+            } else {
+                // Fallback jika SweetAlert2 belum dimuat
+                box.classList.remove('hidden');
+            }
         })
         .withFailureHandler(function(error) {
             console.error('Gagal memuat pembatalan:', error);
@@ -12069,6 +12103,8 @@ function muatPembatalanBelumDiganti(idSiswa) {
         })
         .getPembatalanBelumDiganti(currentToken, idSiswa);
 }
+
+
 
 /**
  * MEMBUAT ID UNIK UNTUK SETIAP PERMINTAAN PEMBAYARAN
