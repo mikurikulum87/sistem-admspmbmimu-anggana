@@ -9934,19 +9934,32 @@ const nominalLainnya = Number(res.nominalLainnya || 0)
 const nominalTotal = Number(res.nominalDibatalkan || 0)
     .toLocaleString('id-ID');
 
-const pesanBerhasil =
-    (res.pesan || 'Seluruh komponen kwitansi berhasil dibatalkan.') +
-    '\nKwitansi: ' + (res.idTrx || idTransaksi) +
-    '\nUang Gedung: Rp' + nominalGedung +
-    '\nPenerimaan Lainnya: Rp' + nominalLainnya +
-    '\nTotal dibatalkan: Rp' + nominalTotal +
-    '\nID Pembatalan: ' + (res.idPembatalan || '-');
+const detailHtml = `
+    <div class="text-left text-xs bg-emerald-50/70 border border-emerald-200 rounded-xl p-3.5 text-slate-700 space-y-1.5">
+        <div><span class="text-slate-500">Kwitansi:</span> <strong class="font-mono text-slate-800">${res.idTrx || idTransaksi}</strong></div>
+        <div><span class="text-slate-500">Uang Gedung:</span> <strong class="text-slate-800">Rp ${nominalGedung}</strong></div>
+        <div><span class="text-slate-500">Penerimaan Lainnya:</span> <strong class="text-slate-800">Rp ${nominalLainnya}</strong></div>
+        <div class="pt-1.5 border-t border-emerald-200/80"><span class="text-slate-500">Total Dibatalkan:</span> <strong class="text-rose-600 text-sm">Rp ${nominalTotal}</strong></div>
+        <div><span class="text-slate-500">ID Pembatalan:</span> <strong class="font-mono text-slate-700">${res.idPembatalan || '-'}</strong></div>
+    </div>
+    <p class="text-xs text-slate-500 mt-3">${res.pesan || 'Seluruh komponen kwitansi berhasil dibatalkan.'}</p>
+`;
 
-showToast(
-    'Pembatalan Berhasil',
-    pesanBerhasil,
-    'success'
-);
+if (typeof Swal !== 'undefined') {
+    Swal.fire({
+        icon: 'success',
+        title: 'Kwitansi Berhasil Dibatalkan',
+        html: detailHtml,
+        confirmButtonText: 'OK',
+        confirmButtonColor: '#059669'
+    });
+} else {
+    showToast(
+        'Kwitansi Berhasil Dibatalkan',
+        'Kwitansi: ' + (res.idTrx || idTransaksi) + ' | Total: Rp ' + nominalTotal,
+        'success'
+    );
+}
 
 
                 // 10. Ambil ulang data dari server
@@ -15719,20 +15732,24 @@ function cetakSemuaKwitansiMassal(arrIdTransaksi) {
 
             const sisaSetelahTransaksi = Number(data.trx.Sisa_Setelah_Transaksi);
             const statusKwitansi = String(data.trx.Status || '').trim().toUpperCase();
+            const statusUangGedung = String(data.trx.Status_Uang_Gedung || '').trim().toUpperCase();
             const isDibatalkan =
                 statusKwitansi === 'DIBATALKAN' ||
-                statusKwitansi === 'SEBAGIAN_DIBATALKAN';
+                statusKwitansi === 'SEBAGIAN_DIBATALKAN' ||
+                statusKwitansi.includes('BATAL') ||
+                statusKwitansi.includes('CANCEL') ||
+                statusUangGedung.includes('BATAL');
 
             const tampilStempel =
                 !isDibatalkan &&
                 adaGedung &&
                 statusKwitansi === 'VALID' &&
-                data.trx.Status_Uang_Gedung === 'VALID' &&
+                statusUangGedung === 'VALID' &&
                 Number.isFinite(sisaSetelahTransaksi) &&
                 sisaSetelahTransaksi <= 0;
 
             const stempel = isDibatalkan
-                ? '<div class="stempel-lunas" style="color: rgba(220,38,38,0.18); border-color: rgba(220,38,38,0.18);">DIBATALKAN</div>'
+                ? '<div class="stempel-lunas" style="color: rgba(220,38,38,0.28); border-color: rgba(220,38,38,0.28);">DIBATALKAN</div>'
                 : (tampilStempel ? '<div class="stempel-lunas">LUNAS</div>' : '');
 
             let rawHp = String(data.sekolah.noHp || '').trim();
@@ -15910,7 +15927,6 @@ function cetakSemuaKwitansiMassal(arrIdTransaksi) {
                     margin: 2mm 2mm;
                 }
 
-                /* PERBAIKAN: Sebelumnya tertulis "- {" */
                 * {
                     box-sizing: border-box;
                 }
