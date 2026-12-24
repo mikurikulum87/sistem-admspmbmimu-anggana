@@ -15892,16 +15892,21 @@ function cetakSemuaKwitansiMassal(arrIdTransaksi) {
                         </tr>
                     </table>
 
-                    ${detailHtml}
+                     ${detailHtml}
 
-                    <div class="total-box">
-                        <div class="total-item">
-                            <div class="total-label">TOTAL DIBAYAR</div>
-                            <div class="total-value">Rp ${rupiah(totalDibayar)}</div>
+                    <div class="total-box" style="flex-direction: column; gap: 6px;">
+                        <div style="font-size: 9px; font-weight: 800; letter-spacing: 0.06em; text-transform: uppercase; color: #0f766e; border-bottom: 1px dashed #cbd5e1; padding-bottom: 4px; width: 100%;">
+                            Ringkasan Kewajiban Uang Infaq Gedung
                         </div>
-                        <div class="total-item">
-                            <div class="total-label">SISA KEWAJIBAN</div>
-                            <div class="total-value sisa-value">Rp ${rupiah(sisa)}</div>
+                        <div style="display: flex; justify-content: space-between; align-items: center; width: 100%;">
+                            <div class="total-item">
+                                <div class="total-label">TOTAL UANG GEDUNG DIBAYAR</div>
+                                <div class="total-value">Rp ${rupiah(totalDibayar)}</div>
+                            </div>
+                            <div class="total-item">
+                                <div class="total-label">SISA UANG GEDUNG</div>
+                                <div class="total-value sisa-value">Rp ${rupiah(sisa)}</div>
+                            </div>
                         </div>
                     </div>
 
