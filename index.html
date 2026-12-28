@@ -1792,10 +1792,14 @@ body.print-mode-laporan .lap-nama-ttd {
             <p class="text-slate-500 text-sm mt-0.5">Kelola biodata murid baru melalui formulir online tanpa login.</p>
         </div>
 
-        <div class="flex flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
+       <div class="flex flex-nowrap items-center gap-2.5 w-full md:w-auto shrink-0">
             <button type="button" onclick="sinkronSemuaIdentitas()"
                     class="flex-1 md:flex-none whitespace-nowrap bg-indigo-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-indigo-700 shadow-md shadow-indigo-600/20 transition-all">
                 <i class="fas fa-sync-alt mr-1.5"></i> Sinkronkan Semua
+            </button>
+            <button type="button" onclick="cetakPdfIdentitasSiswa()"
+                    class="flex-1 md:flex-none whitespace-nowrap bg-rose-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-rose-700 shadow-md shadow-rose-600/20 transition-all">
+                <i class="fas fa-file-pdf mr-1.5"></i> Cetak PDF
             </button>
             <button type="button" onclick="exportExcelIdentitasSiswa()"
                     class="flex-1 md:flex-none whitespace-nowrap bg-emerald-600 text-white px-4 py-2.5 rounded-xl font-bold text-sm hover:bg-emerald-700 shadow-md shadow-emerald-600/20 transition-all">
@@ -6309,14 +6313,6 @@ function savePengaturan() {
                 btn.disabled = false;
             }
 
-            if (typeof showToast === 'function') {
-                showToast(
-                    'Tersimpan',
-                    'Pengaturan berhasil diperbarui!',
-                    'success'
-                );
-            }
-
             // Hapus cache lama agar tidak menampilkan pengaturan sebelumnya
             try {
                 await AppCache.remove('pengaturan');
@@ -6330,6 +6326,22 @@ function savePengaturan() {
 
             // Ambil ulang data terbaru dari server dan simpan ke cache
             loadSettings();
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Pengaturan madrasah berhasil diperbarui.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast(
+                    'Tersimpan',
+                    'Pengaturan berhasil diperbarui!',
+                    'success'
+                );
+            }
         })
         .withFailureHandler(err => {
             if (btn) {
@@ -6337,15 +6349,24 @@ function savePengaturan() {
                 btn.disabled = false;
             }
 
-            if (typeof showToast === 'function') {
-                showToast(
-                    'Gagal',
-                    err && err.message ? err.message : 'Gagal menyimpan pengaturan.',
-                    'error'
-                );
+            const pesanError = err && err.message
+                ? err.message
+                : 'Gagal menyimpan pengaturan.';
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menyimpan',
+                    text: pesanError,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Gagal', pesanError, 'error');
             }
         })
         .saveSettings(currentToken, pay);
+
 }
 
 
@@ -22168,6 +22189,346 @@ function exportExcelIdentitasSiswa() {
     const wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, 'Data Siswa PMBM');
     XLSX.writeFile(wb, `Data_Murid_Baru_Madrasah_${new Date().toISOString().slice(0, 10)}.xlsx`);
+}
+
+/**
+ * Cetak PDF Rekap Calon Murid Baru Madrasah (PMBM)
+ * - Hanya mengambil data dengan Status_Sinkron === 'Sudah'
+ * - Kolom: No | Nama Siswa Baru | NISN | Asal Sekolah | No. HP Orang Tua (Ayah & Ibu)
+ * - Kop otomatis mengikuti Pengaturan Aplikasi
+ * - Watermark & TTD Petugas otomatis sesuai akun yang sedang login
+ */
+function cetakPdfIdentitasSiswa() {
+    const sumber = Array.isArray(globalDataIdentitas) ? globalDataIdentitas : [];
+    const dataSinkron = sumber
+        .filter(s => String(s && s.Status_Sinkron || '').trim().toLowerCase() === 'sudah')
+        .sort((a, b) => {
+            const na = parseInt(String(a.No_Urut_Formulir || '').replace(/\D+/g, ''), 10);
+            const nb = parseInt(String(b.No_Urut_Formulir || '').replace(/\D+/g, ''), 10);
+            if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+            return String(a.Nama_Peserta_Didik || '').localeCompare(String(b.Nama_Peserta_Didik || ''), 'id');
+        });
+
+    if (!dataSinkron.length) {
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'info',
+                title: 'Belum Ada Data Sinkron',
+                text: 'Belum ada calon siswa baru dengan status Sudah Sinkron untuk dicetak ke PDF.',
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#0891b2'
+            });
+        } else if (typeof showToast === 'function') {
+            showToast('Info', 'Belum ada data siswa yang sudah sinkron untuk dicetak.', 'info');
+        }
+        return;
+    }
+
+    const printWin = window.open('', '_blank');
+    if (!printWin) {
+        if (typeof showToast === 'function') {
+            showToast('Gagal', 'Popup diblokir browser. Izinkan popup untuk mencetak PDF.', 'error');
+        }
+        return;
+    }
+
+    const esc = (typeof _escIdentitas === 'function')
+        ? _escIdentitas
+        : (v => String(v ?? '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m])));
+
+    const bersihNomor = v => String(v || '').trim().replace(/^'+/, '');
+    const fmtHp = v => {
+        let hp = bersihNomor(v);
+        if (!hp || hp === '-') return '';
+        if (!hp.startsWith('0') && !hp.startsWith('+')) hp = '0' + hp;
+        return hp;
+    };
+
+    const gabungHpOrtu = s => {
+        const hpAyah = fmtHp(s.No_HP_Ayah);
+        const hpIbu = fmtHp(s.No_HP_Ibu);
+        if (hpAyah && hpIbu) {
+            return hpAyah === hpIbu ? hpAyah : `${hpAyah} / ${hpIbu}`;
+        }
+        return hpAyah || hpIbu || '-';
+    };
+
+    // Baca data kop dari Pengaturan Aplikasi (sama seperti Kwitansi & Formulir PMBM)
+    const getSet = id => {
+        const el = document.getElementById(id);
+        return el ? String(el.value || '').trim() : '';
+    };
+    const kopNama = getSet('setNama') || 'MI MIFTAHUL ULUM ANGGANA';
+    const kopNim = getSet('set-nim') || '111.2.64.02.0022';
+    const kopNpsn = getSet('setNpsn') || '60723235';
+    const kopAkreditasi = getSet('set-akreditasi') || 'A';
+    const kopAlamat = getSet('setAlamat') || 'Jl. Samarinda No. 194, Desa Sungai Mariam, Kec. Anggana, Kab. Kutai Kartanegara 75381';
+    const kopHp = fmtHp(getSet('set-hp') || '082269653037') || '-';
+    const kopEmail = getSet('set-email') || 'mimuanggana@gmail.com';
+    const kopLogo = getSet('set-logo') || 'https://iili.io/BtQtIft.png';
+
+    // Tahun Ajaran otomatis dari Pengaturan atau data formulir
+    const tapel = getSet('setTahun') || bersihNomor(dataSinkron[0].Tahun_Ajaran_Formulir) || '-';
+
+    // Tanggal cetak bahasa Indonesia
+    const tglHariIni = new Date().toISOString().slice(0, 10);
+    const tglCetak = (typeof _formatTanggalIndoIdentitas === 'function')
+        ? (_formatTanggalIndoIdentitas(tglHariIni) || tglHariIni)
+        : new Date().toLocaleDateString('id-ID', { day: 'numeric', month: 'long', year: 'numeric' });
+
+    // Data Petugas & Peran sesuai akun yang sedang login
+    const namaPetugas = (typeof currentUserName !== 'undefined' && currentUserName)
+        ? String(currentUserName).trim()
+        : 'Pengguna';
+    const peranRaw = (typeof currentUserRole !== 'undefined' && currentUserRole)
+        ? String(currentUserRole).trim()
+        : 'Petugas';
+    const peranPetugas = peranRaw.toLowerCase() === 'admin' ? 'Administrator' : peranRaw;
+
+    const rowsHtml = dataSinkron.map((s, idx) => {
+        const nama = bersihNomor(s.Nama_Peserta_Didik) || '-';
+        const nisn = bersihNomor(s.NISN) || '-';
+        const asal = bersihNomor(s.Sekolah_Asal) || '-';
+        const hpOrtu = gabungHpOrtu(s);
+        return `
+            <tr>
+                <td class="tc">${idx + 1}</td>
+                <td><strong>${esc(nama)}</strong></td>
+                <td class="tc">${esc(nisn)}</td>
+                <td>${esc(asal)}</td>
+                <td class="tc">${esc(hpOrtu)}</td>
+            </tr>
+        `;
+    }).join('');
+
+    const html = `<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <title>Rekap Calon Murid Baru PMBM - ${esc(tapel)}</title>
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 12mm 14mm 14mm 14mm;
+        }
+        * { box-sizing: border-box; }
+        body {
+            font-family: "Times New Roman", Times, serif;
+            color: #000;
+            margin: 0;
+            padding: 0;
+            font-size: 9.5pt;
+            line-height: 1.3;
+            background: #e2e8f0;
+            -webkit-print-color-adjust: exact !important;
+            print-color-adjust: exact !important;
+        }
+        .sheet {
+            width: 210mm;
+            min-height: 297mm;
+            margin: 10px auto;
+            padding: 12mm 14mm 14mm 14mm;
+            background: #fff;
+            box-shadow: 0 4px 16px rgba(0,0,0,0.12);
+            position: relative;
+        }
+        /* Watermark Logo Kemenag (tampil di setiap halaman cetak) */
+        .watermark-bg {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 95mm;
+            height: 95mm;
+            object-fit: contain;
+            opacity: 0.07;
+            pointer-events: none;
+            z-index: 0;
+        }
+        .doc-content {
+            position: relative;
+            z-index: 1;
+        }
+        /* Kop Surat (seragam dengan Kwitansi & Formulir PMBM) */
+        .kop {
+            display: flex;
+            align-items: center;
+            border-bottom: 3px double #000;
+            padding-bottom: 6px;
+            margin-bottom: 12px;
+        }
+        .kop img.logo-kiri {
+            width: 20mm;
+            height: 20mm;
+            object-fit: contain;
+            flex-shrink: 0;
+        }
+        .kop-text {
+            flex: 1;
+            text-align: center;
+            padding: 0 12px;
+            margin-right: 20mm; /* seimbangkan agar teks tepat di tengah */
+        }
+        .kop-text .l1 { font-size: 9.8pt; font-weight: bold; text-transform: uppercase; margin: 0; line-height: 1.2; letter-spacing: 0.3px; }
+        .kop-text .l2 { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 1px 0; line-height: 1.18; }
+        .kop-text .identitas { font-size: 8.4pt; font-weight: bold; margin: 2px 0 1px; line-height: 1.2; }
+        .kop-text .l3 { font-size: 8pt; margin: 1px 0 0; line-height: 1.25; }
+
+        .judul-wrap {
+            text-align: center;
+            margin: 6px 0 10px;
+        }
+        .judul {
+            font-size: 11.5pt;
+            font-weight: bold;
+            text-transform: uppercase;
+            text-decoration: underline;
+            letter-spacing: 0.3px;
+        }
+        .sub-meta {
+            font-size: 9pt;
+            margin-top: 2px;
+            color: #111;
+        }
+        .meta-bar {
+            display: flex;
+            justify-content: space-between;
+            font-size: 8.8pt;
+            margin-bottom: 6px;
+            color: #222;
+        }
+        table.rekap {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 9pt;
+        }
+        table.rekap thead {
+            display: table-header-group;
+        }
+        table.rekap tr {
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        table.rekap th, table.rekap td {
+            border: 1px solid #333;
+            padding: 5px 6px;
+            vertical-align: middle;
+        }
+        table.rekap th {
+            background: #e8f4f8;
+            font-weight: bold;
+            text-align: center;
+            text-transform: uppercase;
+            font-size: 8.5pt;
+        }
+        .tc { text-align: center; }
+
+        .ttd-wrap {
+            margin-top: 22px;
+            display: flex;
+            justify-content: flex-end;
+            padding-right: 12px;
+            page-break-inside: avoid;
+            break-inside: avoid;
+        }
+        .ttd-box {
+            width: 240px;
+            text-align: left;
+            font-size: 9.5pt;
+            line-height: 1.35;
+        }
+        .ttd-role {
+            font-weight: bold;
+        }
+        .ttd-nama {
+            margin-top: 52px;
+            font-weight: bold;
+            text-decoration: underline;
+        }
+
+        @media print {
+            body { background: #fff; }
+            .sheet {
+                width: 100%;
+                min-height: 0;
+                margin: 0;
+                padding: 0;
+                box-shadow: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <img src="https://iili.io/9UVmJ3Ad.png" onerror="this.style.display='none'" class="watermark-bg" alt="Watermark">
+
+    <div class="sheet">
+        <div class="doc-content">
+            <div class="kop">
+                <img src="${esc(kopLogo)}" onerror="this.style.display='none'" class="logo-kiri" alt="Logo Madrasah">
+                <div class="kop-text">
+                    <p class="l1">YAYASAN MIFTAHUL ULUM ANGGANA</p>
+                    <p class="l2">${esc(kopNama)}</p>
+                    <p class="identitas">
+                        NIM: ${esc(kopNim)}
+                        | NPSN: ${esc(kopNpsn)}
+                        | AKREDITASI: ${esc(kopAkreditasi)}
+                    </p>
+                    <p class="l3">
+                        ${esc(kopAlamat)}<br>
+                        Hp: ${esc(kopHp)} | Email: ${esc(kopEmail)}
+                    </p>
+                </div>
+            </div>
+
+            <div class="judul-wrap">
+                <div class="judul">Daftar Calon Murid Baru Madrasah (PMBM)</div>
+                <div class="sub-meta">Tahun Ajaran: <strong>${esc(tapel)}</strong></div>
+            </div>
+
+            <div class="meta-bar">
+                <span>Status Data: <strong>Sudah Sinkron</strong></span>
+                <span>Total Siswa: <strong>${dataSinkron.length} orang</strong></span>
+            </div>
+
+            <table class="rekap">
+                <thead>
+                    <tr>
+                        <th style="width: 6%;">No</th>
+                        <th style="width: 30%;">Nama Siswa Baru</th>
+                        <th style="width: 16%;">NISN</th>
+                        <th style="width: 24%;">Asal Sekolah</th>
+                        <th style="width: 24%;">No. HP Orang Tua</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    ${rowsHtml}
+                </tbody>
+            </table>
+
+            <div class="ttd-wrap">
+                <div class="ttd-box">
+                    <div>Anggana, ${esc(tglCetak)}</div>
+                    <div class="ttd-role">${esc(peranPetugas)}</div>
+                    <div class="ttd-nama">${esc(namaPetugas)}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        window.onload = function () {
+            setTimeout(function () {
+                window.focus();
+                window.print();
+            }, 300);
+        };
+    ${'<'}/script>
+</body>
+</html>`;
+
+    printWin.document.open();
+    printWin.document.write(html);
+    printWin.document.close();
 }
 
 // ============================================================================
