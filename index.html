@@ -8388,38 +8388,19 @@ function tutupModalEditPengguna() {
 
 function simpanEditPengguna() {
 
-    const id = document.getElementById(
-        'edit-id-pengguna'
-    ).value.trim();
-
-    const namaLengkap = document.getElementById(
-        'edit-nama-pengguna'
-    ).value.trim();
-
-    const username = document.getElementById(
-        'edit-username-pengguna'
-    ).value.trim().toLowerCase();
-
-    const peran = document.getElementById(
-        'edit-peran-pengguna'
-    ).value;
+    const id = document.getElementById('edit-id-pengguna').value.trim();
+    const namaLengkap = document.getElementById('edit-nama-pengguna').value.trim();
+    const username = document.getElementById('edit-username-pengguna').value.trim().toLowerCase();
+    const peran = document.getElementById('edit-peran-pengguna').value;
 
     // VALIDASI
     if (!id || !namaLengkap || !username || !peran) {
-        showToast(
-            'Data Belum Lengkap',
-            'Semua kolom wajib diisi.',
-            'error'
-        );
+        showToast('Data Belum Lengkap', 'Semua kolom wajib diisi.', 'error');
         return;
     }
 
     if (namaLengkap.length > 100) {
-        showToast(
-            'Nama Tidak Valid',
-            'Nama lengkap maksimal 100 karakter.',
-            'error'
-        );
+        showToast('Nama Tidak Valid', 'Nama lengkap maksimal 100 karakter.', 'error');
         return;
     }
 
@@ -8433,83 +8414,93 @@ function simpanEditPengguna() {
     }
 
     if (!currentToken) {
-        showToast(
-            'Sesi Berakhir',
-            'Silakan login kembali.',
-            'error'
-        );
+        showToast('Sesi Berakhir', 'Silakan login kembali.', 'error');
         return;
     }
 
-    const tombol = document.getElementById(
-        'btn-simpan-edit-pengguna'
-    );
+    const tombol = document.getElementById('btn-simpan-edit-pengguna');
+    const originalText = tombol ? tombol.innerHTML : '<i class="fas fa-save mr-2"></i>Simpan Perubahan';
 
-    if (tombol) {
-        tombol.disabled = true;
-        tombol.innerHTML =
-            '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...';
+    if (tombol) tombol.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Menyimpan Perubahan...',
+            text: 'Mohon tunggu sebentar, data pengguna sedang diperbarui.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (tombol) {
+        tombol.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...';
     }
 
     google.script.run
-
         .withSuccessHandler(res => {
-
             if (tombol) {
                 tombol.disabled = false;
-                tombol.innerHTML =
-                    '<i class="fas fa-save mr-2"></i>Simpan Perubahan';
+                tombol.innerHTML = originalText;
             }
 
             if (!res || !res.success) {
-                showToast(
-                    'Gagal Memperbarui Pengguna',
-                    res?.message || 'Data pengguna gagal diperbarui.',
-                    'error'
-                );
+                const msg = res?.message || 'Data pengguna gagal diperbarui.';
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Memperbarui',
+                        text: msg,
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0891b2'
+                    });
+                } else {
+                    showToast('Gagal Memperbarui Pengguna', msg, 'error');
+                }
                 return;
             }
 
             tutupModalEditPengguna();
-
-            showToast(
-                'Data Berhasil Diperbarui',
-                res.message || 'Identitas pengguna berhasil diperbarui.',
-                'success'
-            );
-
             loadDaftarPengguna();
 
+            const msgSukses = res.message || 'Identitas pengguna berhasil diperbarui.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: msgSukses,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Data Berhasil Diperbarui', msgSukses, 'success');
+            }
         })
-
         .withFailureHandler(err => {
-
             if (tombol) {
                 tombol.disabled = false;
-                tombol.innerHTML =
-                    '<i class="fas fa-save mr-2"></i>Simpan Perubahan';
+                tombol.innerHTML = originalText;
             }
 
-            console.error(
-                '[Manajemen Pengguna] Gagal edit:',
-                err
-            );
-
-            showToast(
-                'Kesalahan Server',
-                err?.message || 'Gagal memperbarui data pengguna.',
-                'error'
-            );
-
+            console.error('[Manajemen Pengguna] Gagal edit:', err);
+            const msg = err?.message || 'Gagal memperbarui data pengguna.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Kesalahan Server',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Kesalahan Server', msg, 'error');
+            }
         })
-
         .apiUpdatePengguna(currentToken, id, {
             namaLengkap: namaLengkap,
             username: username,
             peran: peran
         });
-
 }
+
 
 
 // ==========================================
@@ -8562,70 +8553,105 @@ function simpanResetPasswordPengguna() {
     const konfirmasi = document.getElementById('reset-password-konfirmasi').value;
 
     if (!id) {
-        showToast('ID pengguna tidak valid.', 'error');
+        showToast('ID tidak valid', 'ID pengguna tidak valid.', 'error');
         return;
     }
 
     if (passwordBaru.length < 8 || passwordBaru.length > 128) {
-        showToast('Password harus terdiri dari 8 sampai 128 karakter.', 'warning');
+        showToast('Password Tidak Valid', 'Password harus terdiri dari 8 sampai 128 karakter.', 'warning');
         return;
     }
 
     if (passwordBaru !== konfirmasi) {
-        showToast('Konfirmasi password tidak sama.', 'warning');
+        showToast('Konfirmasi Berbeda', 'Konfirmasi password tidak sama.', 'warning');
         document.getElementById('reset-password-konfirmasi').focus();
         return;
     }
 
     if (!currentToken) {
-        showToast('Sesi login tidak ditemukan. Silakan login kembali.', 'error');
+        showToast('Sesi Berakhir', 'Sesi login tidak ditemukan. Silakan login kembali.', 'error');
         return;
     }
 
     const tombol = document.getElementById('btn-simpan-reset-password');
-    const teksAwal = tombol.innerHTML;
+    const teksAwal = tombol ? tombol.innerHTML : '';
 
-    tombol.disabled = true;
-    tombol.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+    if (tombol) tombol.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Mereset Password...',
+            text: 'Mohon tunggu sebentar, password pengguna sedang diperbarui.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (tombol) {
+        tombol.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Memproses...';
+    }
 
     google.script.run
         .withSuccessHandler(res => {
-            tombol.disabled = false;
-            tombol.innerHTML = teksAwal;
+            if (tombol) {
+                tombol.disabled = false;
+                tombol.innerHTML = teksAwal;
+            }
 
             if (!res || !res.success) {
-                showToast(
-                    res?.message || 'Reset password gagal.',
-                    'error'
-                );
+                const msg = res?.message || 'Reset password gagal.';
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Reset Password',
+                        text: msg,
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0891b2'
+                    });
+                } else {
+                    showToast('Gagal', msg, 'error');
+                }
                 return;
             }
 
             tutupModalResetPasswordPengguna();
-
-            showToast(
-                res.message || 'Password berhasil direset. Pengguna wajib mengganti password saat login berikutnya.',
-                'success'
-            );
-
             loadDaftarPengguna();
+
+            const msgSukses = res.message || 'Password berhasil direset. Pengguna wajib mengganti password saat login berikutnya.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: msgSukses,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Berhasil', msgSukses, 'success');
+            }
         })
         .withFailureHandler(err => {
-            tombol.disabled = false;
-            tombol.innerHTML = teksAwal;
+            if (tombol) {
+                tombol.disabled = false;
+                tombol.innerHTML = teksAwal;
+            }
 
             console.error('Reset password pengguna:', err);
-            showToast(
-                err?.message || 'Terjadi kesalahan saat mereset password.',
-                'error'
-            );
+            const msg = err?.message || 'Terjadi kesalahan saat mereset password.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Reset Password',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Gagal', msg, 'error');
+            }
         })
-        .apiResetPasswordPengguna(
-            currentToken,
-            id,
-            passwordBaru
-        );
+        .apiResetPasswordPengguna(currentToken, id, passwordBaru);
 }
+
 
 
 // ======================================================
@@ -8771,78 +8797,80 @@ function jalankanKonfirmasiStatusPengguna() {
 function prosesUbahStatusPengguna(id, statusBaru, username) {
 
     if (!currentToken) {
-        showToast(
-            'Sesi Berakhir',
-            'Silakan login kembali.',
-            'error'
-        );
+        showToast('Sesi Berakhir', 'Silakan login kembali.', 'error');
         return;
     }
 
-    const tombol = document.querySelectorAll(
-        '#tabel-daftar-pengguna button'
-    );
-
+    const tombol = document.querySelectorAll('#tabel-daftar-pengguna button');
     tombol.forEach(btn => btn.disabled = true);
 
-    showToast(
-        'Memproses...',
-        'Sedang memperbarui status akun ' + username,
-        'info'
-    );
+    const isNonaktif = statusBaru === 'Nonaktif';
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: isNonaktif ? 'Menonaktifkan Akun...' : 'Mengaktifkan Akun...',
+            text: `Mohon tunggu sebentar, status akun ${username} sedang diperbarui.`,
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else {
+        showToast('Memproses...', 'Sedang memperbarui status akun ' + username, 'info');
+    }
 
     google.script.run
-
         .withSuccessHandler(res => {
-
             if (!res || !res.success) {
-
                 tombol.forEach(btn => btn.disabled = false);
-
-                showToast(
-                    'Gagal Mengubah Status',
-                    res && res.message
-                        ? res.message
-                        : 'Terjadi kesalahan.',
-                    'error'
-                );
-
+                const msg = (res && res.message) ? res.message : 'Terjadi kesalahan.';
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Mengubah Status',
+                        text: msg,
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0891b2'
+                    });
+                } else {
+                    showToast('Gagal Mengubah Status', msg, 'error');
+                }
                 return;
             }
 
-            showToast(
-                'Status Berhasil Diperbarui',
-                res.message,
-                'success'
-            );
-
             loadDaftarPengguna();
 
+            const msgSukses = res.message || `Status akun ${username} berhasil diperbarui menjadi ${statusBaru}.`;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Status Diperbarui!',
+                    text: msgSukses,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Status Berhasil Diperbarui', msgSukses, 'success');
+            }
         })
-
         .withFailureHandler(err => {
-
             tombol.forEach(btn => btn.disabled = false);
-
-            console.error(
-                '[Manajemen Pengguna] Gagal mengubah status:',
-                err
-            );
-
-            showToast(
-                'Kesalahan Server',
-                err.message || 'Gagal memperbarui status pengguna.',
-                'error'
-            );
-
+            console.error('[Manajemen Pengguna] Gagal mengubah status:', err);
+            const msg = err?.message || 'Gagal memperbarui status pengguna.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Kesalahan Server',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Kesalahan Server', msg, 'error');
+            }
         })
-
-        .apiUbahStatusPengguna(
-            currentToken,
-            id,
-            statusBaru
-        );
+        .apiUbahStatusPengguna(currentToken, id, statusBaru);
 }
+
 
 // ======================================================
 // MANAJEMEN PENGGUNA - PENCARIAN
@@ -8933,100 +8961,111 @@ function togglePasswordPengguna() {
 // ==========================================
 
 function simpanPenggunaBaru() {
-    const namaLengkap = document
-        .getElementById('input-nama-pengguna').value.trim();
-
-    const username = document
-        .getElementById('input-username-pengguna').value.trim().toLowerCase();
-
-    const peran = document
-        .getElementById('input-peran-pengguna').value;
-
-    const password = document
-        .getElementById('input-password-pengguna').value;
+    const namaLengkap = document.getElementById('input-nama-pengguna').value.trim();
+    const username = document.getElementById('input-username-pengguna').value.trim().toLowerCase();
+    const peran = document.getElementById('input-peran-pengguna').value;
+    const password = document.getElementById('input-password-pengguna').value;
 
     // VALIDASI
     if (!namaLengkap || !username || !peran || !password) {
-        showToast('Data Belum Lengkap',
-            'Semua kolom wajib diisi.', 'error');
+        showToast('Data Belum Lengkap', 'Semua kolom wajib diisi.', 'error');
         return;
     }
 
     if (!/^[a-z0-9._-]{3,30}$/.test(username)) {
-        showToast('Username Tidak Valid',
+        showToast(
+            'Username Tidak Valid',
             'Gunakan 3–30 karakter berupa huruf kecil, angka, titik, garis bawah, atau tanda hubung.',
-            'error');
+            'error'
+        );
         return;
     }
 
     if (password.length < 6 || password.length > 128) {
-        showToast('Password Tidak Valid',
-            'Password minimal 6 dan maksimal 128 karakter.',
-            'error');
+        showToast('Password Tidak Valid', 'Password minimal 6 dan maksimal 128 karakter.', 'error');
         return;
     }
 
     if (!currentToken) {
-        showToast('Sesi Berakhir',
-            'Silakan login kembali.', 'error');
+        showToast('Sesi Berakhir', 'Silakan login kembali.', 'error');
         return;
     }
 
-    const form = document.getElementById('form-tambah-pengguna');
     const tombolSimpan = document.getElementById('btn-simpan-pengguna');
+    const originalText = tombolSimpan ? tombolSimpan.innerHTML : '<i class="fas fa-user-plus mr-2"></i>Simpan Pengguna';
 
-    if (tombolSimpan) {
-        tombolSimpan.disabled = true;
-        tombolSimpan.innerHTML =
-            '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...';
+    if (tombolSimpan) tombolSimpan.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Menambahkan Pengguna...',
+            text: 'Mohon tunggu sebentar, akun baru sedang dibuat.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (tombolSimpan) {
+        tombolSimpan.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i>Menyimpan...';
     }
 
     google.script.run
         .withSuccessHandler(res => {
-
             if (tombolSimpan) {
                 tombolSimpan.disabled = false;
-                tombolSimpan.innerHTML =
-                    '<i class="fas fa-user-plus mr-2"></i>Simpan Pengguna';
+                tombolSimpan.innerHTML = originalText;
             }
 
             if (!res || !res.success) {
-                showToast('Gagal Menambahkan Pengguna',
-                    res?.message || 'Pengguna gagal ditambahkan.',
-                    'error');
+                const msg = res?.message || 'Pengguna gagal ditambahkan.';
+                if (typeof Swal !== 'undefined') {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Gagal Menambahkan',
+                        text: msg,
+                        confirmButtonText: 'OK',
+                        confirmButtonColor: '#0891b2'
+                    });
+                } else {
+                    showToast('Gagal Menambahkan Pengguna', msg, 'error');
+                }
                 return;
             }
 
-            // Tutup modal dan kosongkan formulir
             tutupModalTambahPengguna();
-
-            // Tampilkan konfirmasi berhasil
-            showToast(
-                'Pengguna Berhasil Ditambahkan',
-                'Akun ' + username + ' berhasil dibuat.',
-                'success'
-            );
-
-            // Perbarui daftar pengguna
             loadDaftarPengguna();
+
+            const msgSukses = `Akun ${username} berhasil dibuat.`;
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: msgSukses,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Pengguna Berhasil Ditambahkan', msgSukses, 'success');
+            }
         })
         .withFailureHandler(err => {
-
             if (tombolSimpan) {
                 tombolSimpan.disabled = false;
-                tombolSimpan.innerHTML =
-                    '<i class="fas fa-user-plus mr-2"></i>Simpan Pengguna';
+                tombolSimpan.innerHTML = originalText;
             }
 
             console.error('Gagal menambahkan pengguna:', err);
-
-            showToast(
-                'Gagal Menambahkan Pengguna',
-                err && err.message
-                    ? err.message
-                    : 'Terjadi kesalahan saat menghubungi server.',
-                'error'
-            );
+            const msg = (err && err.message) ? err.message : 'Terjadi kesalahan saat menghubungi server.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menambahkan',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else {
+                showToast('Gagal Menambahkan Pengguna', msg, 'error');
+            }
         })
         .apiTambahPengguna(currentToken, {
             username: username,
@@ -9035,6 +9074,7 @@ function simpanPenggunaBaru() {
             password: password
         });
 }
+
 
 
 
@@ -10814,61 +10854,86 @@ function editSiswa(s) {
 }
 
 function submitSiswa() {
-    const id = document.getElementById('siswa-id').value; 
-    const btn = document.querySelector('#form-siswa button[type="submit"]'); 
-    const originalText = btn.innerHTML;
-    
+    const id = document.getElementById('siswa-id').value;
+    const btn = document.querySelector('#form-siswa button[type="submit"]');
+    const originalText = btn ? btn.innerHTML : '';
+
     const rawTarget = document.getElementById('siswa-target').value;
     const targetClean = rawTarget.trim() === '' ? '' : rawTarget.replace(/\./g, '');
 
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...'; 
-    btn.disabled = true;
+    if (btn) btn.disabled = true;
 
-    const pay = { 
-        NISN: document.getElementById('siswa-nisn').value, 
-        NIS: '', 
-        Nama_Siswa: document.getElementById('siswa-nama').value, 
-        Jenis_Kelamin: document.getElementById('siswa-jk').value, 
-        Kelas: document.getElementById('siswa-kelas').value, 
-        Tahun_Ajaran: document.getElementById('siswa-tapel').value, 
-        Keterangan: document.getElementById('siswa-ket').value, 
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: id ? 'Menyimpan Perubahan...' : 'Menambahkan Siswa...',
+            text: 'Mohon tunggu sebentar, data sedang diproses.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Menyimpan...';
+    }
+
+    const pay = {
+        NISN: document.getElementById('siswa-nisn').value,
+        NIS: '',
+        Nama_Siswa: document.getElementById('siswa-nama').value,
+        Jenis_Kelamin: document.getElementById('siswa-jk').value,
+        Kelas: document.getElementById('siswa-kelas').value,
+        Tahun_Ajaran: document.getElementById('siswa-tapel').value,
+        Keterangan: document.getElementById('siswa-ket').value,
         Target_Kewajiban: targetClean
+    };
+
+    const onSukses = (pesan) => {
+        if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+        closeModal('modal-siswa');
+        loadDataSiswa();
+        if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa');
+
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'success',
+                title: 'Berhasil!',
+                text: pesan,
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#0891b2'
+            });
+        } else if (typeof showToast === 'function') {
+            showToast('Berhasil', pesan, 'success');
+        }
+    };
+
+    const onGagal = (err) => {
+        if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+        const msg = (err && err.message) ? err.message : 'Gagal menyimpan data siswa.';
+        if (typeof Swal !== 'undefined') {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal Menyimpan',
+                text: msg,
+                confirmButtonText: 'OK',
+                confirmButtonColor: '#0891b2'
+            });
+        } else if (typeof showToast === 'function') {
+            showToast('Gagal', msg, 'error');
+        }
     };
 
     if (id) {
         google.script.run
-            .withSuccessHandler(() => { 
-                showToast('Berhasil', 'Data siswa diperbarui.', 'success'); 
-                closeModal('modal-siswa'); 
-                loadDataSiswa(); 
-                if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa'); // <-- TAMBAHAN
-                btn.innerHTML = originalText; 
-                btn.disabled = false; 
-            })
-            .withFailureHandler((err) => { 
-                showToast('Gagal', err.message, 'error'); 
-                btn.innerHTML = originalText; 
-                btn.disabled = false; 
-            })
+            .withSuccessHandler(() => onSukses('Data siswa berhasil diperbarui.'))
+            .withFailureHandler(onGagal)
             .updateSiswa(currentToken, id, pay);
     } else {
         google.script.run
-            .withSuccessHandler(() => { 
-                showToast('Berhasil', 'Siswa baru ditambahkan.', 'success'); 
-                closeModal('modal-siswa'); 
-                loadDataSiswa(); 
-                if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa'); // <-- TAMBAHAN
-                btn.innerHTML = originalText; 
-                btn.disabled = false; 
-            })
-            .withFailureHandler((err) => { 
-                showToast('Gagal', err.message, 'error'); 
-                btn.innerHTML = originalText; 
-                btn.disabled = false; 
-            })
+            .withSuccessHandler(() => onSukses('Siswa baru berhasil ditambahkan.'))
+            .withFailureHandler(onGagal)
             .saveSiswa(currentToken, pay);
     }
 }
+
 
 function hapusSiswa(id) { 
     document.getElementById('hapus-id').value = id; 
@@ -10876,29 +10941,61 @@ function hapusSiswa(id) {
 }
 
 function eksekusiHapus() {
-    const id = document.getElementById('hapus-id').value; 
-    const btn = document.getElementById('btn-konfirm-hapus'); 
-    const originalText = btn.innerHTML;
-    
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>'; 
-    btn.disabled = true;
-    
+    const id = document.getElementById('hapus-id').value;
+    const btn = document.getElementById('btn-konfirm-hapus');
+    const originalText = btn ? btn.innerHTML : '';
+
+    if (btn) btn.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Menghapus Data...',
+            text: 'Mohon tunggu sebentar, data siswa sedang diarsipkan.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i>';
+    }
+
     google.script.run
-        .withSuccessHandler(() => { 
-            showToast('Dihapus', 'Data siswa berhasil dihapus.', 'success'); 
-            closeModal('modal-hapus'); 
-            loadDataSiswa(); 
-            if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa'); // <-- TAMBAHAN
-            btn.innerHTML = originalText; 
-            btn.disabled = false; 
+        .withSuccessHandler(() => {
+            if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+            closeModal('modal-hapus');
+            loadDataSiswa();
+            if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa');
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Terhapus!',
+                    text: 'Data siswa berhasil dihapus dan diarsipkan.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Dihapus', 'Data siswa berhasil dihapus.', 'success');
+            }
         })
-        .withFailureHandler((err) => { 
-            showToast('Gagal', err.message, 'error'); 
-            btn.innerHTML = originalText; 
-            btn.disabled = false; 
+        .withFailureHandler((err) => {
+            if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+            const msg = (err && err.message) ? err.message : 'Gagal menghapus data siswa.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menghapus',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Gagal', msg, 'error');
+            }
         })
         .archiveSiswa(currentToken, id);
 }
+
 
 
 // ==========================================
@@ -10914,35 +11011,68 @@ function openPembebasan(s) {
     document.getElementById('modal-pembebasan').classList.remove('hidden'); 
 }
 
-function submitPembebasan() { 
-    const btn = document.querySelector('#form-pembebasan button[type="submit"]'); 
-    const originalText = btn.innerHTML; 
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...'; 
-    btn.disabled = true; 
-    
-    const pay = { 
-        ID_Siswa: document.getElementById('bebas-id').value, 
-        Tanggal: document.getElementById('bebas-tgl').value, 
-        Alasan: document.getElementById('bebas-alasan').value, 
-        Pejabat: document.getElementById('bebas-pejabat').value 
-    }; 
-    
+function submitPembebasan() {
+    const btn = document.querySelector('#form-pembebasan button[type="submit"]');
+    const originalText = btn ? btn.innerHTML : '';
+
+    if (btn) btn.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Memproses Pembebasan...',
+            text: 'Mohon tunggu sebentar, status tagihan sedang diperbarui.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...';
+    }
+
+    const pay = {
+        ID_Siswa: document.getElementById('bebas-id').value,
+        Tanggal: document.getElementById('bebas-tgl').value,
+        Alasan: document.getElementById('bebas-alasan').value,
+        Pejabat: document.getElementById('bebas-pejabat').value
+    };
+
     google.script.run
-        .withSuccessHandler(() => { 
-            showToast('Berhasil', 'Siswa dibebaskan dari tagihan.'); 
-            closeModal('modal-pembebasan'); 
-            loadDataSiswa(); 
-            if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa'); // <-- TAMBAHAN
-            btn.innerHTML = originalText; 
-            btn.disabled = false; 
+        .withSuccessHandler(() => {
+            if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+            closeModal('modal-pembebasan');
+            loadDataSiswa();
+            if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa');
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Siswa berhasil dibebaskan dari tagihan.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Berhasil', 'Siswa dibebaskan dari tagihan.');
+            }
         })
-        .withFailureHandler(err => { 
-            showToast('Gagal', err.message, 'error'); 
-            btn.innerHTML = originalText; 
-            btn.disabled = false; 
+        .withFailureHandler(err => {
+            if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+            const msg = (err && err.message) ? err.message : 'Gagal memproses pembebasan tagihan.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Memproses',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Gagal', msg, 'error');
+            }
         })
-        .savePembebasan(currentToken, pay); 
+        .savePembebasan(currentToken, pay);
 }
+
 
 // Membuka Custom Modal Konfirmasi Batal Bebaskan
 function confirmBatalBebas(idSiswa, namaSiswa) {
@@ -10956,29 +11086,61 @@ function eksekusiBatalBebas() {
     const idSiswa = document.getElementById('batal-bebas-id').value;
     const namaSiswa = document.getElementById('batal-bebas-nama').textContent;
     const btn = document.getElementById('btn-konfirm-batal-bebas');
-    const originalText = btn.innerHTML;
+    const originalText = btn ? btn.innerHTML : '';
 
-    btn.disabled = true;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...';
+    if (btn) btn.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Membatalkan Pembebasan...',
+            text: 'Mohon tunggu sebentar, status tagihan sedang dikembalikan.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-1"></i> Memproses...';
+    }
 
     google.script.run
         .withSuccessHandler(() => {
-            showToast('Berhasil', `Status pembebasan ${namaSiswa} telah dibatalkan.`, 'success');
+            if (btn) { btn.disabled = false; btn.innerHTML = originalText; }
             closeModal('modal-batal-bebas');
-            btn.disabled = false;
-            btn.innerHTML = originalText;
 
             if (typeof loadDataSiswa === 'function') loadDataSiswa();
             if (typeof loadDataTransaksi === 'function') loadDataTransaksi();
             if (typeof refreshDataDiBelakangLayar === 'function') refreshDataDiBelakangLayar('siswa');
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: `Status pembebasan ${namaSiswa} telah dibatalkan.`,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Berhasil', `Status pembebasan ${namaSiswa} telah dibatalkan.`, 'success');
+            }
         })
         .withFailureHandler((err) => {
-            showToast('Gagal', err.message || 'Terjadi kesalahan sistem.', 'error');
-            btn.disabled = false;
-            btn.innerHTML = originalText;
+            if (btn) { btn.disabled = false; btn.innerHTML = originalText; }
+            const msg = (err && err.message) ? err.message : 'Terjadi kesalahan sistem.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Membatalkan',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Gagal', msg, 'error');
+            }
         })
         .cancelPembebasan(currentToken, idSiswa);
 }
+
 
 
 // ==========================================
@@ -11352,9 +11514,21 @@ function openPerpanjangan(s) {
 
 function submitPerpanjangan() {
     const btn = document.querySelector('#form-perpanjangan button[type="submit"]');
-    const originalText = btn.innerHTML;
-    btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...';
-    btn.disabled = true;
+    const originalText = btn ? btn.innerHTML : '';
+
+    if (btn) btn.disabled = true;
+
+    if (typeof Swal !== 'undefined') {
+        Swal.fire({
+            title: 'Memperpanjang Tempo...',
+            text: 'Mohon tunggu sebentar, tanggal jatuh tempo sedang diperbarui.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+    } else if (btn) {
+        btn.innerHTML = '<i class="fas fa-spinner fa-spin mr-2"></i> Memproses...';
+    }
 
     const pay = {
         ID_Siswa: document.getElementById('panjang-id').value,
@@ -11365,19 +11539,39 @@ function submitPerpanjangan() {
 
     google.script.run
         .withSuccessHandler(() => {
-            showToast('Berhasil', 'Jatuh tempo diperpanjang.');
+            if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
             closeModal('modal-perpanjangan');
             loadDataSiswa();
             if (typeof refreshDataDiBelakangLayar === 'function') {
                 refreshDataDiBelakangLayar('siswa');
             }
-            btn.innerHTML = originalText;
-            btn.disabled = false;
+
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: 'Tanggal jatuh tempo berhasil diperpanjang.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Berhasil', 'Jatuh tempo diperpanjang.');
+            }
         })
         .withFailureHandler(err => {
-            showToast('Gagal', err.message, 'error');
-            btn.innerHTML = originalText;
-            btn.disabled = false;
+            if (btn) { btn.innerHTML = originalText; btn.disabled = false; }
+            const msg = (err && err.message) ? err.message : 'Gagal memperpanjang jatuh tempo.';
+            if (typeof Swal !== 'undefined') {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Memperpanjang',
+                    text: msg,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            } else if (typeof showToast === 'function') {
+                showToast('Gagal', msg, 'error');
+            }
         })
         .savePerpanjangan(currentToken, pay);
 }
@@ -21799,15 +21993,39 @@ function hapusIdentitas(idPendaftar) {
         confirmButtonColor: '#e11d48'
     }).then(r => {
         if (!r.isConfirmed) return;
+
+        Swal.fire({
+            title: 'Menghapus Data...',
+            text: 'Mohon tunggu sebentar, data sedang dihapus.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+
         google.script.run
             .withSuccessHandler(function () {
-                if (typeof showToast === 'function') showToast('Terhapus', 'Data berhasil dihapus.', 'success');
                 loadIdentitasSiswaBaru();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Terhapus!',
+                    text: 'Data identitas calon siswa berhasil dihapus.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
             })
-            .withFailureHandler(err => Swal.fire('Gagal', err.message || 'Gagal menghapus.', 'error'))
+            .withFailureHandler(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Menghapus',
+                    text: (err && err.message) ? err.message : 'Gagal menghapus data.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            })
             .deleteIdentitasSiswaBaru(getTokenIdentitas(), idPendaftar);
     });
 }
+
 
 function sinkronKeDataSiswa(idPendaftar) {
     if (typeof Swal === 'undefined') return;
@@ -21821,16 +22039,40 @@ function sinkronKeDataSiswa(idPendaftar) {
         confirmButtonColor: '#059669'
     }).then(r => {
         if (!r.isConfirmed) return;
+
+        Swal.fire({
+            title: 'Menyinkronkan Data...',
+            text: 'Mohon tunggu sebentar, data sedang dikirim ke Data Siswa.',
+            allowOutsideClick: false,
+            showConfirmButton: false,
+            didOpen: () => Swal.showLoading()
+        });
+
         google.script.run
             .withSuccessHandler(function (res) {
-                Swal.fire('Berhasil!', `${res.nama} berhasil masuk ke Data Siswa (Siswa Baru).`, 'success');
                 loadIdentitasSiswaBaru();
                 if (typeof loadDataSiswa === 'function') loadDataSiswa();
+                Swal.fire({
+                    icon: 'success',
+                    title: 'Berhasil!',
+                    text: `${(res && res.nama) ? res.nama : 'Data siswa'} berhasil masuk ke Data Siswa (Siswa Baru).`,
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
             })
-            .withFailureHandler(err => Swal.fire('Gagal', err.message || 'Gagal sinkronisasi.', 'error'))
+            .withFailureHandler(err => {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Gagal Sinkronisasi',
+                    text: (err && err.message) ? err.message : 'Gagal sinkronisasi data.',
+                    confirmButtonText: 'OK',
+                    confirmButtonColor: '#0891b2'
+                });
+            })
             .sinkronIdentitasKeDataSiswa(getTokenIdentitas(), idPendaftar);
     });
 }
+
 
 /**
  * Membatalkan sinkronisasi 1 siswa (mengembalikan status ke "Belum" & menghapus dari DATA_SISWA)
