@@ -901,9 +901,10 @@
                     .withSuccessHandler(function (res) {
                         // Simpan salinan data lengkap + No. Urut & Tahun Ajaran dari server untuk dicetak
                         const dataCetak = Object.assign({}, payload, {
-                            No_Urut_Formulir: (res && res.noUrut) ? res.noUrut : '-',
-                            Tahun_Ajaran_Formulir: (res && res.tahunAjaran) ? res.tahunAjaran : ''
-                        });
+                         No_Urut_Formulir: (res && res.noUrut) ? res.noUrut : '-',
+                         Tahun_Ajaran_Formulir: (res && res.tahunAjaran) ? res.tahunAjaran : '',
+                         sekolah: (res && res.sekolah) ? res.sekolah : null
+                         });
 
                         document.getElementById('form-publik-identitas').reset();
                         toggleDetailAsalSekolah();
@@ -968,6 +969,18 @@
             const noUrutTampil = bersihNomor(data.No_Urut_Formulir) || '-';
             const tapelTampil = bersihNomor(data.Tahun_Ajaran_Formulir) || '-';
 
+            // Ambil dari data.sekolah jika dikirim dari backend; fallback ke standar madrasah (sama dengan kwitansi & aplikasi)
+            const sk = (data && data.sekolah) ? data.sekolah : {};
+            const kopNama = String(sk.namaMadrasah || 'MI MIFTAHUL ULUM ANGGANA').trim();
+            const kopNim = String(sk.nim || '111.2.64.02.0022').trim();
+            const kopNpsn = String(sk.npsn || '60723235').trim();
+            const kopAkreditasi = String(sk.akreditasi || 'A').trim();
+            const kopAlamat = String(sk.alamat || 'Jl. Samarinda No. 194, Desa Sungai Mariam, Kec. Anggana, Kab. Kutai Kartanegara 75381').trim();
+            const kopHp = fmtHp(sk.noHp || '082269653037');
+            const kopEmail = String(sk.email || 'mimuanggana@gmail.com').trim();
+            const kopLogo = String(sk.urlLogo || 'https://iili.io/BtQtIft.png').trim();
+
+
             const alamatLengkap = [
                 data.Alamat_Peserta_Didik,
                 data.RT_RW ? `RT/RW ${data.RT_RW}` : '',
@@ -993,9 +1006,10 @@
         .kop { display: flex; align-items: center; justify-content: space-between; border-bottom: 3px double #000; padding-bottom: 6px; margin-bottom: 8px; min-height: 22mm; }
         .kop img.logo-kiri { object-fit: contain; width: 20mm; height: 20mm; flex-shrink: 0; }
         .kop-text { flex: 1; text-align: center; padding: 0 10px; }
-        .kop-text .l1 { font-size: 10.5pt; font-weight: bold; text-transform: uppercase; margin: 0; }
-        .kop-text .l2 { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 1px 0; }
-        .kop-text .l3 { font-size: 8.5pt; margin: 1px 0 0; }
+        .kop-text .l1 { font-size: 9.8pt; font-weight: bold; text-transform: uppercase; margin: 0; line-height: 1.2; letter-spacing: 0.3px; }
+        .kop-text .l2 { font-size: 13pt; font-weight: bold; text-transform: uppercase; margin: 1px 0; line-height: 1.18; }
+        .kop-text .identitas { font-size: 8.4pt; font-weight: bold; margin: 2px 0 1px; line-height: 1.2; }
+        .kop-text .l3 { font-size: 8pt; margin: 1px 0 0; line-height: 1.25; }
         .kotak-no-urut { border: 1.5px solid #000; padding: 4px 10px; text-align: center; min-width: 26mm; flex-shrink: 0; background: rgba(255,255,255,0.85); }
         .kotak-no-urut .lbl-no { font-size: 7.5pt; font-weight: bold; text-transform: uppercase; border-bottom: 1px solid #000; padding-bottom: 2px; margin-bottom: 2px; }
         .kotak-no-urut .val-no { font-size: 12pt; font-weight: bold; }
@@ -1026,17 +1040,26 @@
     <div class="sheet">
         <img src="https://iili.io/9UVmJ3Ad.png" onerror="this.style.display='none'" class="watermark-kemenag" alt="Watermark Kemenag">
         <div class="kop">
-            <img src="https://iili.io/BtQtIft.png" onerror="this.style.display='none'" class="logo-kiri" alt="Logo Madrasah">
+            <img src="${esc(kopLogo)}" onerror="this.style.display='none'" class="logo-kiri" alt="Logo Madrasah">
             <div class="kop-text">
-                <p class="l1">Yayasan Miftahul Ulum Anggana</p>
-                <p class="l2">MIS Miftahul Ulum Anggana</p>
-                <p class="l3">JL. Samarinda No. 194, Kecamatan Anggana, Kabupaten Kutai Kartanegara - Kalimantan Timur</p>
+                <p class="l1">YAYASAN MIFTAHUL ULUM ANGGANA</p>
+                <p class="l2">${esc(kopNama)}</p>
+                <p class="identitas">
+                    NIM: ${esc(kopNim)}
+                    | NPSN: ${esc(kopNpsn)}
+                    | AKREDITASI: ${esc(kopAkreditasi)}
+                </p>
+                <p class="l3">
+                    ${esc(kopAlamat)}<br>
+                    Hp: ${esc(kopHp)} | Email: ${esc(kopEmail)}
+                </p>
             </div>
             <div class="kotak-no-urut">
                 <div class="lbl-no">No. Urut</div>
                 <div class="val-no">${esc(noUrutTampil)}</div>
             </div>
         </div>
+
         <div class="judul-wrap">
             <div class="judul">Formulir Penerimaan Murid Baru Madrasah (PMBM)</div>
             <div class="sub-meta">Tahun Ajaran: <strong>${esc(tapelTampil)}</strong></div>
